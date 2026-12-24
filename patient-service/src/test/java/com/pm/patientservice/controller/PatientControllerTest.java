@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -16,11 +17,13 @@ import com.pm.patientservice.exception.GlobalExceptionHandler;
 import com.pm.patientservice.exception.PatientNotFoundException;
 import com.pm.patientservice.service.PatientService;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -220,5 +223,46 @@ class PatientControllerTest {
 
     mockMvc.perform(delete("/patients/{id}", PATIENT_ID))
         .andExpect(status().isNotFound());
+  }
+
+  @Test
+  void createPatientReturnsConflictOnUniqueConstraintRace() throws Exception {
+    when(patientService.createPatient(any()))
+        .thenThrow(new DataIntegrityViolationException("duplicate key"));
+
+    mockMvc.perform(post("/patients")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {
+                  "name": "John Doe",
+                  "email": "john.doe@example.com",
+                  "address": "123 Main St",
+                  "dateOfBirth": "1995-09-09",
+                  "registeredDate": "2024-11-28"
+                }
+                """))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.message").exists());
+  }
+
+  @Test
+  void getPatientsReturnsJsonArray() throws Exception {
+    PatientResponseDTO dto = new PatientResponseDTO();
+    dto.setId(PATIENT_ID.toString());
+    dto.setName("John Doe");
+    when(patientService.getPatients(0, 20)).thenReturn(List.of(dto));
+
+    mockMvc.perform(get("/patients"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].id").value(PATIENT_ID.toString()));
+  }
+
+  @Test
+  void getPatientsForwardsPaginationParams() throws Exception {
+    when(patientService.getPatients(2, 5)).thenReturn(List.of());
+
+    mockMvc.perform(get("/patients").param("page", "2").param("size", "5"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$").isArray());
   }
 }

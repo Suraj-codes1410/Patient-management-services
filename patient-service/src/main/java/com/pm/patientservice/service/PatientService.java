@@ -12,6 +12,8 @@ import com.pm.patientservice.repository.PatientRepository;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -29,16 +31,22 @@ public class PatientService {
     this.kafkaProducer = kafkaProducer;
   }
 
-  public List<PatientResponseDTO> getPatients() {
-    List<Patient> patients = patientRepository.findAll();
+  public List<PatientResponseDTO> getPatients(int page, int size) {
+    int safePage = Math.max(page, 0);
+    int safeSize = Math.min(Math.max(size, 1), 100);
+    PageRequest pageRequest = PageRequest.of(
+        safePage, safeSize, Sort.by("name").ascending());
 
-    return patients.stream().map(PatientMapper::toDTO).toList();
+    return patientRepository.findAll(pageRequest)
+        .stream()
+        .map(PatientMapper::toDTO)
+        .toList();
   }
 
   public PatientResponseDTO createPatient(PatientRequestDTO patientRequestDTO) {
     if (patientRepository.existsByEmail(patientRequestDTO.getEmail())) {
       throw new EmailAlreadyExistsException(
-          "A patient with this email " + "already exists"
+          "A patient with this email already exists: "
               + patientRequestDTO.getEmail());
     }
 
@@ -62,7 +70,7 @@ public class PatientService {
     if (patientRepository.existsByEmailAndIdNot(patientRequestDTO.getEmail(),
         id)) {
       throw new EmailAlreadyExistsException(
-          "A patient with this email " + "already exists"
+          "A patient with this email already exists: "
               + patientRequestDTO.getEmail());
     }
 
