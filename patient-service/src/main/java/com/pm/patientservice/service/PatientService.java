@@ -1,5 +1,6 @@
 package com.pm.patientservice.service;
 
+import billing.BillingResponse;
 import com.pm.patientservice.dto.PatientRequestDTO;
 import com.pm.patientservice.dto.PatientResponseDTO;
 import com.pm.patientservice.exception.EmailAlreadyExistsException;
@@ -53,10 +54,17 @@ public class PatientService {
     Patient newPatient = patientRepository.save(
         PatientMapper.toModel(patientRequestDTO));
 
-    billingServiceGrpcClient.createBillingAccount(newPatient.getId().toString(),
-        newPatient.getName(), newPatient.getEmail());
+    BillingResponse billingResponse = billingServiceGrpcClient.createBillingAccount(
+        newPatient.getId().toString(),
+        newPatient.getName(),
+        newPatient.getEmail());
 
-    kafkaProducer.sendEvent(newPatient);
+    if (billingResponse != null && !billingResponse.getAccountId().isBlank()) {
+      newPatient.setBillingAccountId(billingResponse.getAccountId());
+      newPatient = patientRepository.save(newPatient);
+    }
+
+    kafkaProducer.sendEvent(newPatient, "PATIENT_CREATED");
 
     return PatientMapper.toDTO(newPatient);
   }
@@ -80,13 +88,14 @@ public class PatientService {
     patient.setDateOfBirth(LocalDate.parse(patientRequestDTO.getDateOfBirth()));
 
     Patient updatedPatient = patientRepository.save(patient);
+    kafkaProducer.sendEvent(updatedPatient, "PATIENT_UPDATED");
     return PatientMapper.toDTO(updatedPatient);
   }
 
   public void deletePatient(UUID id) {
-    if (!patientRepository.existsById(id)) {
-      throw new PatientNotFoundException("Patient not found with ID: " + id);
-    }
-    patientRepository.deleteById(id);
+    Patient patient = patientRepository.findById(id).orElseThrow(
+        () -> new PatientNotFoundException("Patient not found with ID: " + id));
+    patientRepository.delete(patient);
+    kafkaProducer.sendEvent(patient, "PATIENT_DELETED");
   }
 }

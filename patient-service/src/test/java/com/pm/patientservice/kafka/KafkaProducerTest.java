@@ -52,7 +52,7 @@ class KafkaProducerTest {
     when(kafkaTemplate.send(eq("patient"), eq(id.toString()), any(byte[].class)))
         .thenReturn(CompletableFuture.completedFuture(null));
 
-    kafkaProducer.sendEvent(patient);
+    kafkaProducer.sendEvent(patient, "PATIENT_CREATED");
 
     verify(kafkaTemplate).send(eq("patient"), eq(id.toString()), any(byte[].class));
   }
@@ -64,7 +64,7 @@ class KafkaProducerTest {
     when(kafkaTemplate.send(eq("patient"), eq(id.toString()), any(byte[].class)))
         .thenReturn(CompletableFuture.failedFuture(new RuntimeException("broker down")));
 
-    kafkaProducer.sendEvent(patient);
+    kafkaProducer.sendEvent(patient, "PATIENT_CREATED");
 
     assertThat(logAppender.list)
         .anyMatch(event -> event.getFormattedMessage().contains("broker down"));
@@ -77,7 +77,7 @@ class KafkaProducerTest {
     when(kafkaTemplate.send(eq("patient"), eq(id.toString()), any(byte[].class)))
         .thenThrow(new IllegalStateException("serialization error"));
 
-    kafkaProducer.sendEvent(patient);
+    kafkaProducer.sendEvent(patient, "PATIENT_UPDATED");
 
     assertThat(logAppender.list)
         .anyMatch(event -> event.getFormattedMessage().contains("serialization error"));

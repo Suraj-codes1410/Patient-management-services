@@ -8,6 +8,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import billing.BillingResponse;
 import com.pm.patientservice.dto.PatientRequestDTO;
 import com.pm.patientservice.dto.PatientResponseDTO;
 import com.pm.patientservice.exception.EmailAlreadyExistsException;
@@ -70,13 +71,16 @@ class PatientServiceTest {
     Patient saved = savedPatient(id, "John Doe");
     when(patientRepository.existsByEmail("john.doe@example.com")).thenReturn(false);
     when(patientRepository.save(any(Patient.class))).thenReturn(saved);
+    when(billingServiceGrpcClient.createBillingAccount(id.toString(), "John Doe", "john.doe@example.com"))
+        .thenReturn(BillingResponse.newBuilder().setAccountId("acct-42").setStatus("ACTIVE").build());
 
     PatientResponseDTO response = patientService.createPatient(request);
 
     assertThat(response.getId()).isEqualTo(id.toString());
+    assertThat(response.getBillingAccountId()).isEqualTo("acct-42");
     verify(billingServiceGrpcClient)
         .createBillingAccount(id.toString(), "John Doe", "john.doe@example.com");
-    verify(kafkaProducer).sendEvent(saved);
+    verify(kafkaProducer).sendEvent(saved, "PATIENT_CREATED");
   }
 
   @Test
@@ -90,7 +94,7 @@ class PatientServiceTest {
 
     verify(patientRepository, never()).save(any());
     verify(billingServiceGrpcClient, never()).createBillingAccount(any(), any(), any());
-    verify(kafkaProducer, never()).sendEvent(any());
+    verify(kafkaProducer, never()).sendEvent(any(), any());
   }
 
   @Test
@@ -107,7 +111,7 @@ class PatientServiceTest {
         .isInstanceOf(RuntimeException.class)
         .hasMessageContaining("billing down");
 
-    verify(kafkaProducer, never()).sendEvent(any());
+    verify(kafkaProducer, never()).sendEvent(any(), any());
   }
 
   @Test
@@ -150,27 +154,31 @@ class PatientServiceTest {
     assertThat(response.getName()).isEqualTo("New Name");
     assertThat(response.getEmail()).isEqualTo("new@example.com");
     assertThat(existing.getRegisteredDate()).isEqualTo(originalRegistered);
+    verify(kafkaProducer).sendEvent(existing, "PATIENT_UPDATED");
   }
 
   @Test
   void deletePatientDeletesWhenIdExists() {
     UUID id = UUID.randomUUID();
-    when(patientRepository.existsById(id)).thenReturn(true);
+    Patient existing = savedPatient(id, "John Doe");
+    when(patientRepository.findById(id)).thenReturn(Optional.of(existing));
 
     patientService.deletePatient(id);
 
-    verify(patientRepository).deleteById(id);
+    verify(patientRepository).delete(existing);
+    verify(kafkaProducer).sendEvent(existing, "PATIENT_DELETED");
   }
 
   @Test
   void deletePatientThrowsNotFoundWhenIdDoesNotExist() {
     UUID id = UUID.randomUUID();
-    when(patientRepository.existsById(id)).thenReturn(false);
+    when(patientRepository.findById(id)).thenReturn(Optional.empty());
 
     assertThatThrownBy(() -> patientService.deletePatient(id))
         .isInstanceOf(PatientNotFoundException.class);
 
-    verify(patientRepository, never()).deleteById(id);
+    verify(patientRepository, never()).delete(any());
+    verify(kafkaProducer, never()).sendEvent(any(), any());
   }
 
   private PatientRequestDTO sampleRequest(String email) {
