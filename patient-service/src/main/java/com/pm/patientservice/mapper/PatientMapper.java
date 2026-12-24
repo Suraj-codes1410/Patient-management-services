@@ -13,6 +13,7 @@ public class PatientMapper {
     patientDTO.setAddress(patient.getAddress());
     patientDTO.setEmail(patient.getEmail());
     patientDTO.setDateOfBirth(patient.getDateOfBirth().toString());
+    patientDTO.setBillingAccountId(patient.getBillingAccountId());
 
     return patientDTO;
   }

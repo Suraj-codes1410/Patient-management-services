@@ -27,6 +27,7 @@ import software.amazon.awscdk.services.ecs.FargateTaskDefinition;
 import software.amazon.awscdk.services.ecs.LogDriver;
 import software.amazon.awscdk.services.ecs.PortMapping;
 import software.amazon.awscdk.services.ecs.Protocol;
+import software.amazon.awscdk.services.ecs.Secret;
 import software.amazon.awscdk.services.ecs.patterns.ApplicationLoadBalancedFargateService;
 import software.amazon.awscdk.services.logs.LogGroup;
 import software.amazon.awscdk.services.logs.RetentionDays;
@@ -37,7 +38,12 @@ import software.amazon.awscdk.services.rds.DatabaseInstanceEngine;
 import software.amazon.awscdk.services.rds.PostgresEngineVersion;
 import software.amazon.awscdk.services.rds.PostgresInstanceEngineProps;
 import software.amazon.awscdk.services.route53.CfnHealthCheck;
+import software.amazon.awscdk.services.secretsmanager.SecretStringGenerator;
 
+// LocalStack-only CDK stack (uses host.docker.internal, localhost.localstack.cloud,
+// hyphenated RDS DB names, and a 1-broker MSK cluster across 2 AZs).
+// Before deploying to real AWS, replace those endpoints with Cloud Map DNS / MSK outputs,
+// strip hyphens from RDS databaseName values, and match MSK broker count to AZ count.
 public class LocalStack extends Stack {
   private final Vpc vpc;
   private final Cluster ecsCluster;
@@ -53,22 +59,41 @@ public class LocalStack extends Stack {
     DatabaseInstance patientServiceDb =
         createDatabase("PatientServiceDB", "patient-service-db");
 
+    DatabaseInstance billingServiceDb =
+        createDatabase("BillingServiceDB", "billing-service-db");
+
     CfnHealthCheck authDbHealthCheck =
         createDbHealthCheck(authServiceDb, "AuthServiceDBHealthCheck");
 
     CfnHealthCheck patientDbHealthCheck =
         createDbHealthCheck(patientServiceDb, "PatientServiceDBHealthCheck");
 
+    CfnHealthCheck billingDbHealthCheck =
+        createDbHealthCheck(billingServiceDb, "BillingServiceDBHealthCheck");
+
     CfnCluster mskCluster = createMskCluster();
 
     this.ecsCluster = createEcsCluster();
+
+    software.amazon.awscdk.services.secretsmanager.Secret jwtSecret =
+        software.amazon.awscdk.services.secretsmanager.Secret.Builder.create(this, "AuthJwtSecret")
+            .description("JWT signing secret for auth-service")
+            // 44 alphanumeric chars are valid Base64 decoding to 33 bytes (>= 256-bit HMAC key).
+            .generateSecretString(SecretStringGenerator.builder()
+                .excludePunctuation(true)
+                .passwordLength(44)
+                .build())
+            .removalPolicy(RemovalPolicy.DESTROY)
+            .build();
 
     FargateService authService =
         createFargateService("AuthService",
             "auth-service",
             List.of(4005),
             authServiceDb,
-            Map.of("JWT_SECRET", "Y2hhVEc3aHJnb0hYTzMyZ2ZqVkpiZ1RkZG93YWxrUkM="));
+            null,
+            Map.of("JWT_SECRET", Secret.fromSecretsManager(jwtSecret)),
+            false);
 
     authService.getNode().addDependency(authDbHealthCheck);
     authService.getNode().addDependency(authServiceDb);
@@ -76,16 +101,22 @@ public class LocalStack extends Stack {
     FargateService billingService =
         createFargateService("BillingService",
             "billing-service",
-            List.of(4001,9001),
+            List.of(9001),
+            billingServiceDb,
             null,
-            null);
+            null,
+            false);
+    billingService.getNode().addDependency(billingDbHealthCheck);
+    billingService.getNode().addDependency(billingServiceDb);
 
     FargateService analyticsService =
         createFargateService("AnalyticsService",
             "analytics-service",
             List.of(4002),
             null,
-            null);
+            null,
+            null,
+            true);
 
     analyticsService.getNode().addDependency(mskCluster);
 
@@ -96,7 +127,9 @@ public class LocalStack extends Stack {
         Map.of(
             "BILLING_SERVICE_ADDRESS", "host.docker.internal",
             "BILLING_SERVICE_GRPC_PORT", "9001"
-        ));
+        ),
+        null,
+        true);
     patientService.getNode().addDependency(patientServiceDb);
     patientService.getNode().addDependency(patientDbHealthCheck);
     patientService.getNode().addDependency(billingService);
@@ -143,7 +176,7 @@ public class LocalStack extends Stack {
 
   private CfnCluster createMskCluster(){
     return CfnCluster.Builder.create(this, "MskCluster")
-        .clusterName("kafa-cluster")
+        .clusterName("kafka-cluster")
         .kafkaVersion("2.8.0")
         .numberOfBrokerNodes(1)
         .brokerNodeGroupInfo(CfnCluster.BrokerNodeGroupInfoProperty.builder()
@@ -169,7 +202,9 @@ public class LocalStack extends Stack {
       String imageName,
       List<Integer> ports,
       DatabaseInstance db,
-      Map<String, String> additionalEnvVars) {
+      Map<String, String> additionalEnvVars,
+      Map<String, Secret> additionalSecrets,
+      boolean usesKafka) {
 
     FargateTaskDefinition taskDefinition =
         FargateTaskDefinition.Builder.create(this, id + "Task")
@@ -197,10 +232,18 @@ public class LocalStack extends Stack {
                 .build()));
 
     Map<String, String> envVars = new HashMap<>();
-    envVars.put("SPRING_KAFKA_BOOTSTRAP_SERVERS", "localhost.localstack.cloud:4510, localhost.localstack.cloud:4511, localhost.localstack.cloud:4512");
+    Map<String, Secret> containerSecrets = new HashMap<>();
+    if (usesKafka) {
+      envVars.put("SPRING_KAFKA_BOOTSTRAP_SERVERS",
+          "localhost.localstack.cloud:4510,localhost.localstack.cloud:4511,localhost.localstack.cloud:4512");
+    }
 
     if(additionalEnvVars != null){
       envVars.putAll(additionalEnvVars);
+    }
+
+    if(additionalSecrets != null){
+      containerSecrets.putAll(additionalSecrets);
     }
 
     if(db != null){
@@ -210,14 +253,17 @@ public class LocalStack extends Stack {
           imageName
       ));
       envVars.put("SPRING_DATASOURCE_USERNAME", "admin_user");
-      envVars.put("SPRING_DATASOURCE_PASSWORD",
-          db.getSecret().secretValueFromJson("password").toString());
+      containerSecrets.put("SPRING_DATASOURCE_PASSWORD",
+          Secret.fromSecretsManager(db.getSecret(), "password"));
       envVars.put("SPRING_JPA_HIBERNATE_DDL_AUTO", "update");
       envVars.put("SPRING_SQL_INIT_MODE", "always");
       envVars.put("SPRING_DATASOURCE_HIKARI_INITIALIZATION_FAIL_TIMEOUT", "60000");
     }
 
     containerOptions.environment(envVars);
+    if(!containerSecrets.isEmpty()){
+      containerOptions.secrets(containerSecrets);
+    }
     taskDefinition.addContainer(imageName + "Container", containerOptions.build());
 
     return FargateService.Builder.create(this, id)

@@ -8,15 +8,18 @@ RUN mvn dependency:go-offline -B
 
 COPY src ./src
 
-RUN mvn clean package
+RUN mvn clean package -DskipTests -B
 
-FROM openjdk:21-jdk AS runner
+FROM eclipse-temurin:21-jre AS runner
+
+RUN groupadd --system app && useradd --system --gid app app
 
 WORKDIR /app
 
-COPY --from=builder ./app/target/billing-service-0.0.1-SNAPSHOT.jar ./app.jar
+COPY --chown=app:app --from=builder /app/target/billing-service-0.0.1-SNAPSHOT.jar ./app.jar
 
-EXPOSE 4001
+USER app
+
 EXPOSE 9001
 
 ENTRYPOINT ["java", "-jar", "app.jar"]

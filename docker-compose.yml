@@ -1,0 +1,131 @@
+services:
+  auth-service-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: db
+      POSTGRES_USER: admin_user
+      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD:-dev_password_change_me}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin_user -d db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - auth-db-data:/var/lib/postgresql/data
+
+  patient-service-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: db
+      POSTGRES_USER: admin_user
+      POSTGRES_PASSWORD: ${PATIENT_DB_PASSWORD:-dev_password_change_me}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin_user -d db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - patient-db-data:/var/lib/postgresql/data
+
+  billing-service-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: db
+      POSTGRES_USER: admin_user
+      POSTGRES_PASSWORD: ${BILLING_DB_PASSWORD:-dev_password_change_me}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin_user -d db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - billing-db-data:/var/lib/postgresql/data
+
+  kafka:
+    image: apache/kafka:3.9.0
+    environment:
+      KAFKA_NODE_ID: 0
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 0@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  auth-service:
+    build: ./auth-service
+    environment:
+      # Dev profile seeds testuser@test.com / password123 (ADMIN) from data-dev.sql.
+      SPRING_PROFILES_ACTIVE: dev
+      SPRING_DATASOURCE_URL: jdbc:postgresql://auth-service-db:5432/db
+      SPRING_DATASOURCE_USERNAME: admin_user
+      SPRING_DATASOURCE_PASSWORD: ${AUTH_DB_PASSWORD:-dev_password_change_me}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      # Local-only placeholder (32+ bytes Base64); always override JWT_SECRET outside local dev.
+      JWT_SECRET: ${JWT_SECRET:-ZGV2LW9ubHktc2VjcmV0LWtleS1jaGFuZ2UtYmVmb3JlLXByb2Q=}
+    depends_on:
+      auth-service-db:
+        condition: service_healthy
+
+  billing-service:
+    build: ./billing-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://billing-service-db:5432/db
+      SPRING_DATASOURCE_USERNAME: admin_user
+      SPRING_DATASOURCE_PASSWORD: ${BILLING_DB_PASSWORD:-dev_password_change_me}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    depends_on:
+      billing-service-db:
+        condition: service_healthy
+
+  analytics-service:
+    build: ./analytics-service
+    environment:
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  patient-service:
+    build: ./patient-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://patient-service-db:5432/db
+      SPRING_DATASOURCE_USERNAME: admin_user
+      SPRING_DATASOURCE_PASSWORD: ${PATIENT_DB_PASSWORD:-dev_password_change_me}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_SQL_INIT_MODE: always
+      BILLING_SERVICE_ADDRESS: billing-service
+      BILLING_SERVICE_GRPC_PORT: 9001
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on:
+      patient-service-db:
+        condition: service_healthy
+      billing-service:
+        condition: service_started
+      kafka:
+        condition: service_healthy
+
+  # Only the API gateway is exposed on the host so clients cannot bypass JWT validation
+  # or spoof X-User-Role headers directly against patient-service:4000.
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "4004:4004"
+    environment:
+      AUTH_SERVICE_URL: http://auth-service:4005
+    depends_on:
+      - auth-service
+      - patient-service
+
+volumes:
+  auth-db-data:
+  patient-db-data:
+  billing-db-data:

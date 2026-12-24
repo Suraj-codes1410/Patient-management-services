@@ -1,8 +1,9 @@
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.empty;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
 
 import io.restassured.RestAssured;
-import io.restassured.response.Response;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -38,6 +39,7 @@ public class PatientIntegrationTest {
         .get("/api/patients")
         .then()
         .statusCode(200)
-        .body("patients", notNullValue());
+        .body("$", not(empty()))
+        .body("[0].id", notNullValue());
   }
 }

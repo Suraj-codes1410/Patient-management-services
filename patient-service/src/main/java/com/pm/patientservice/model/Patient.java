@@ -33,6 +33,9 @@ public class Patient {
   @NotNull
   private LocalDate registeredDate;
 
+  @Column(name = "billing_account_id")
+  private String billingAccountId;
+
   public UUID getId() {
     return id;
   }
@@ -79,6 +82,14 @@ public class Patient {
 
   public void setRegisteredDate(@NotNull LocalDate registeredDate) {
     this.registeredDate = registeredDate;
+  }
+
+  public String getBillingAccountId() {
+    return billingAccountId;
+  }
+
+  public void setBillingAccountId(String billingAccountId) {
+    this.billingAccountId = billingAccountId;
   }
 
 }

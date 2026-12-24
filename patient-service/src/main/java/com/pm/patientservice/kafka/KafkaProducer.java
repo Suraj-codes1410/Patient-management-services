@@ -17,18 +17,26 @@ public class KafkaProducer {
     this.kafkaTemplate = kafkaTemplate;
   }
 
-  public void sendEvent(Patient patient) {
+  public void sendEvent(Patient patient, String eventType) {
+    String patientId = patient.getId().toString();
     PatientEvent event = PatientEvent.newBuilder()
-        .setPatientId(patient.getId().toString())
-        .setName(patient.getName())
-        .setEmail(patient.getEmail())
-        .setEventType("PATIENT_CREATED")
+        .setPatientId(patientId)
+        .setName(patient.getName() == null ? "" : patient.getName())
+        .setEmail(patient.getEmail() == null ? "" : patient.getEmail())
+        .setEventType(eventType)
         .build();
 
     try {
-      kafkaTemplate.send("patient", event.toByteArray());
+      kafkaTemplate.send("patient", patientId, event.toByteArray())
+          .whenComplete((result, ex) -> {
+            if (ex != null) {
+              log.error("Error sending {} event for patientId={}: {}",
+                  eventType, patientId, ex.getMessage(), ex);
+            }
+          });
     } catch (Exception e) {
-      log.error("Error sending PatientCreated event: {}", event);
+      log.error("Error sending {} event for patientId={}: {}",
+          eventType, patientId, e.getMessage(), e);
     }
   }
 }
