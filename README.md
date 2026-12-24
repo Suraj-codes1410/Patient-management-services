@@ -24,8 +24,8 @@ Only `api-gateway` (`:4004`) is published on the host in Docker Compose so exter
 | `api-gateway` | `4004` | HTTP | Routes requests, validates JWT via `auth-service`, strips spoofed `X-User-*` headers, forwards verified claims |
 | `auth-service` | `4005` | HTTP | `POST /login` (issues JWT), `GET /validate` (returns `X-User-Email` & `X-User-Role`) |
 | `patient-service` | `4000` | HTTP | Patient CRUD (`GET /patients?page=0&size=20`, `POST`, `PUT /{id}`, `ADMIN`-only `DELETE /{id}`) |
-| `billing-service` | `9001` | gRPC | `BillingService/CreateBillingAccount` *(stub — returns static `accountId` / `ACTIVE`)* |
-| `analytics-service` | `4002` | HTTP + Kafka | Consumes Protobuf `PatientEvent` from topic `patient` *(stub — logs `patientId` & `eventType`)* |
+| `billing-service` | `9001` | gRPC | `BillingService/CreateBillingAccount` (persists idempotently to `billing-service-db`) |
+| `analytics-service` | `4002` | HTTP + Kafka | Consumes Protobuf `PatientEvent` (`CREATED`/`UPDATED`/`DELETED`), routes bad/unknown events to `patient.DLT` |
 
 ## Quick Start (Local Docker Compose)
 
@@ -85,7 +85,6 @@ mvn -f integration-tests/pom.xml test
 
 ## Known Limitations
 
-- `billing-service` and `analytics-service` are currently stubs (no billing DB persistence, no `event_type` routing or dead-letter topic).
 - `patient-service`'s `createPatient` persists to Postgres before calling billing gRPC (no transactional outbox or compensating rollback yet).
 - `LocalStack.java` targets LocalStack specifically (uses `host.docker.internal`, `localhost.localstack.cloud`, hyphenated RDS DB names, and a 1-broker MSK cluster across 2 AZs).
 - An older hardcoded `JWT_SECRET` remains in the pre-fix git history (`096e6e4`) — always generate and inject a fresh secret outside local development.
