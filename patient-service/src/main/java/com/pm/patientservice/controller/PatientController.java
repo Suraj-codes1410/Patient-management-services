@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.groups.Default;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -47,7 +48,7 @@ public class PatientController {
     PatientResponseDTO patientResponseDTO = patientService.createPatient(
         patientRequestDTO);
 
-    return ResponseEntity.ok().body(patientResponseDTO);
+    return ResponseEntity.status(HttpStatus.CREATED).body(patientResponseDTO);
   }
 
   @PutMapping("/{id}")
