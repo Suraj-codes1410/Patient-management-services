@@ -45,7 +45,10 @@ class KafkaConsumerTest {
         .doesNotThrowAnyException();
 
     assertThat(logAppender.list)
-        .anyMatch(entry -> entry.getFormattedMessage().contains("p-123"));
+        .anyMatch(entry -> entry.getFormattedMessage().contains("p-123")
+            && entry.getFormattedMessage().contains("PATIENT_CREATED"))
+        .noneMatch(entry -> entry.getFormattedMessage().contains("John Doe")
+            || entry.getFormattedMessage().contains("john.doe@example.com"));
   }
 
   @Test
