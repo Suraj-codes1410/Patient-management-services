@@ -3,6 +3,7 @@ package com.pm.authservice.controller;
 import com.pm.authservice.dto.LoginRequestDTO;
 import com.pm.authservice.dto.LoginResponseDTO;
 import com.pm.authservice.service.AuthService;
+import io.jsonwebtoken.Claims;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import java.util.Optional;
@@ -48,8 +49,16 @@ public class AuthController {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
 
-    return authService.validateToken(authHeader.substring(7))
-        ? ResponseEntity.ok().build()
-        : ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    Optional<Claims> claimsOptional = authService.validateToken(authHeader.substring(7));
+    if (claimsOptional.isEmpty()) {
+      return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    }
+
+    Claims claims = claimsOptional.get();
+    String role = claims.get("role", String.class);
+    return ResponseEntity.ok()
+        .header("X-User-Email", claims.getSubject())
+        .header("X-User-Role", role == null ? "" : role)
+        .build();
   }
 }

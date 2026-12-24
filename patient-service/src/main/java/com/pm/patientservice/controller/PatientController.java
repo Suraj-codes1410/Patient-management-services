@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -67,7 +68,12 @@ public class PatientController {
 
   @DeleteMapping("/{id}")
   @Operation(summary = "Delete a Patient")
-  public ResponseEntity<Void> deletePatient(@PathVariable UUID id) {
+  public ResponseEntity<Void> deletePatient(
+      @PathVariable UUID id,
+      @RequestHeader(value = "X-User-Role", required = false) String userRole) {
+    if (!"ADMIN".equalsIgnoreCase(userRole)) {
+      return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+    }
     patientService.deletePatient(id);
     return ResponseEntity.noContent().build();
   }

@@ -217,11 +217,29 @@ class PatientControllerTest {
   }
 
   @Test
+  void deletePatientReturnsForbiddenWithoutAdminRole() throws Exception {
+    mockMvc.perform(delete("/patients/{id}", PATIENT_ID))
+        .andExpect(status().isForbidden());
+
+    mockMvc.perform(delete("/patients/{id}", PATIENT_ID)
+            .header("X-User-Role", "USER"))
+        .andExpect(status().isForbidden());
+  }
+
+  @Test
+  void deletePatientReturnsNoContentForAdminRole() throws Exception {
+    mockMvc.perform(delete("/patients/{id}", PATIENT_ID)
+            .header("X-User-Role", "ADMIN"))
+        .andExpect(status().isNoContent());
+  }
+
+  @Test
   void deletePatientReturnsNotFoundWhenMissing() throws Exception {
     doThrow(new PatientNotFoundException("missing"))
         .when(patientService).deletePatient(PATIENT_ID);
 
-    mockMvc.perform(delete("/patients/{id}", PATIENT_ID))
+    mockMvc.perform(delete("/patients/{id}", PATIENT_ID)
+            .header("X-User-Role", "ADMIN"))
         .andExpect(status().isNotFound());
   }
 

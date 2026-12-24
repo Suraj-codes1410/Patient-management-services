@@ -2,6 +2,7 @@ package com.pm.authservice.service;
 
 import com.pm.authservice.dto.LoginRequestDTO;
 import com.pm.authservice.util.JwtUtil;
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import java.util.Optional;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -30,12 +31,11 @@ public class AuthService {
     return token;
   }
 
-  public boolean validateToken(String token) {
+  public Optional<Claims> validateToken(String token) {
     try {
-      jwtUtil.validateToken(token);
-      return true;
-    } catch (JwtException e){
-      return false;
+      return Optional.of(jwtUtil.validateToken(token));
+    } catch (JwtException e) {
+      return Optional.empty();
     }
   }
 }
