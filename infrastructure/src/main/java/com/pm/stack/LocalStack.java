@@ -40,6 +40,10 @@ import software.amazon.awscdk.services.rds.PostgresInstanceEngineProps;
 import software.amazon.awscdk.services.route53.CfnHealthCheck;
 import software.amazon.awscdk.services.secretsmanager.SecretStringGenerator;
 
+// LocalStack-only CDK stack (uses host.docker.internal, localhost.localstack.cloud,
+// hyphenated RDS DB names, and a 1-broker MSK cluster across 2 AZs).
+// Before deploying to real AWS, replace those endpoints with Cloud Map DNS / MSK outputs,
+// strip hyphens from RDS databaseName values, and match MSK broker count to AZ count.
 public class LocalStack extends Stack {
   private final Vpc vpc;
   private final Cluster ecsCluster;
@@ -82,7 +86,8 @@ public class LocalStack extends Stack {
             List.of(4005),
             authServiceDb,
             null,
-            Map.of("JWT_SECRET", Secret.fromSecretsManager(jwtSecret)));
+            Map.of("JWT_SECRET", Secret.fromSecretsManager(jwtSecret)),
+            false);
 
     authService.getNode().addDependency(authDbHealthCheck);
     authService.getNode().addDependency(authServiceDb);
@@ -90,10 +95,11 @@ public class LocalStack extends Stack {
     FargateService billingService =
         createFargateService("BillingService",
             "billing-service",
-            List.of(4001,9001),
+            List.of(9001),
             null,
             null,
-            null);
+            null,
+            false);
 
     FargateService analyticsService =
         createFargateService("AnalyticsService",
@@ -101,7 +107,8 @@ public class LocalStack extends Stack {
             List.of(4002),
             null,
             null,
-            null);
+            null,
+            true);
 
     analyticsService.getNode().addDependency(mskCluster);
 
@@ -113,7 +120,8 @@ public class LocalStack extends Stack {
             "BILLING_SERVICE_ADDRESS", "host.docker.internal",
             "BILLING_SERVICE_GRPC_PORT", "9001"
         ),
-        null);
+        null,
+        true);
     patientService.getNode().addDependency(patientServiceDb);
     patientService.getNode().addDependency(patientDbHealthCheck);
     patientService.getNode().addDependency(billingService);
@@ -160,7 +168,7 @@ public class LocalStack extends Stack {
 
   private CfnCluster createMskCluster(){
     return CfnCluster.Builder.create(this, "MskCluster")
-        .clusterName("kafa-cluster")
+        .clusterName("kafka-cluster")
         .kafkaVersion("2.8.0")
         .numberOfBrokerNodes(1)
         .brokerNodeGroupInfo(CfnCluster.BrokerNodeGroupInfoProperty.builder()
@@ -187,7 +195,8 @@ public class LocalStack extends Stack {
       List<Integer> ports,
       DatabaseInstance db,
       Map<String, String> additionalEnvVars,
-      Map<String, Secret> additionalSecrets) {
+      Map<String, Secret> additionalSecrets,
+      boolean usesKafka) {
 
     FargateTaskDefinition taskDefinition =
         FargateTaskDefinition.Builder.create(this, id + "Task")
@@ -216,7 +225,10 @@ public class LocalStack extends Stack {
 
     Map<String, String> envVars = new HashMap<>();
     Map<String, Secret> containerSecrets = new HashMap<>();
-    envVars.put("SPRING_KAFKA_BOOTSTRAP_SERVERS", "localhost.localstack.cloud:4510, localhost.localstack.cloud:4511, localhost.localstack.cloud:4512");
+    if (usesKafka) {
+      envVars.put("SPRING_KAFKA_BOOTSTRAP_SERVERS",
+          "localhost.localstack.cloud:4510,localhost.localstack.cloud:4511,localhost.localstack.cloud:4512");
+    }
 
     if(additionalEnvVars != null){
       envVars.putAll(additionalEnvVars);
