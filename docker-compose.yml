@@ -27,6 +27,20 @@ services:
     volumes:
       - patient-db-data:/var/lib/postgresql/data
 
+  billing-service-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: db
+      POSTGRES_USER: admin_user
+      POSTGRES_PASSWORD: ${BILLING_DB_PASSWORD:-dev_password_change_me}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin_user -d db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - billing-db-data:/var/lib/postgresql/data
+
   kafka:
     image: apache/kafka:3.9.0
     environment:
@@ -63,6 +77,14 @@ services:
 
   billing-service:
     build: ./billing-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://billing-service-db:5432/db
+      SPRING_DATASOURCE_USERNAME: admin_user
+      SPRING_DATASOURCE_PASSWORD: ${BILLING_DB_PASSWORD:-dev_password_change_me}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    depends_on:
+      billing-service-db:
+        condition: service_healthy
 
   analytics-service:
     build: ./analytics-service
@@ -106,3 +128,4 @@ services:
 volumes:
   auth-db-data:
   patient-db-data:
+  billing-db-data:

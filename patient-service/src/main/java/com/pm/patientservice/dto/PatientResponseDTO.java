@@ -6,6 +6,7 @@ public class PatientResponseDTO {
   private String email;
   private String address;
   private String dateOfBirth;
+  private String billingAccountId;
 
   public String getId() {
     return id;
@@ -47,5 +48,11 @@ public class PatientResponseDTO {
     this.dateOfBirth = dateOfBirth;
   }
 
+  public String getBillingAccountId() {
+    return billingAccountId;
+  }
 
+  public void setBillingAccountId(String billingAccountId) {
+    this.billingAccountId = billingAccountId;
+  }
 }
