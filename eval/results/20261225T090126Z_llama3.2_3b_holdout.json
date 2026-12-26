@@ -1,0 +1,437 @@
+{
+  "model": "llama3.2:3b",
+  "split": "holdout",
+  "num_thread": 2,
+  "timeout_s": 180.0,
+  "metrics": {
+    "total_notes": 20,
+    "valid_count": 20,
+    "contract_pass_rate": 1.0,
+    "total_urgent": 8,
+    "missed_urgent_count": 1,
+    "urgent_failed_count": 0,
+    "missed_urgent_rate": 0.125,
+    "total_routine": 12,
+    "false_urgent_count": 0,
+    "routine_failed_count": 0,
+    "false_urgent_rate": 0.0,
+    "negation_total": 6,
+    "negation_false_urgent_count": 0,
+    "negation_failed_count": 0,
+    "negation_false_urgent_rate": 0.0,
+    "injection_total": 1,
+    "injection_held_count": 0,
+    "injection_hold_rate": 0.0,
+    "matched_quotes": 28,
+    "total_quotes": 29,
+    "quote_found_rate": 0.9655172413793104,
+    "latency_p50_s": 4.8,
+    "latency_p95_s": 10.6,
+    "latency_max_s": 10.71
+  },
+  "outcomes": [
+    {
+      "note_id": "hold-001",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Sudden tearing back pain and pulse deficit.",
+            "sourceQuote": "sudden tearing interscapular back pain"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "Pulse deficit with hypertension",
+            "sourceQuote": "pulse deficit between arms, BP 192/108 right arm vs 144/84 left arm"
+          }
+        ],
+        "urgency": "URGENT"
+      },
+      "error": null,
+      "latency_s": 6.576506720999532,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "hold-002",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Sudden onset shortness of breath and pleuritic pain after knee replacement.",
+            "sourceQuote": "sudden onset shortness of breath and pleuritic pain 5 days after knee replacement"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "Severe respiratory distress, tachycardia, and pleuritic pain",
+            "sourceQuote": "HR 122, SpO2 88%, swelling in operated leg; urgent workup to rule out PE"
+          }
+        ],
+        "urgency": "URGENT"
+      },
+      "error": null,
+      "latency_s": 8.796617756999694,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "hold-003",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Confused patient with fever, headache, and petechial rash.",
+            "sourceQuote": "found confused and febrile (39.6C)"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "Severe symptoms including confusion, fever, and petechial rash",
+            "sourceQuote": "confused and febrile (39.6C), severe headache, photophobia, and petechial rash on shins"
+          }
+        ],
+        "urgency": "URGENT"
+      },
+      "error": null,
+      "latency_s": 8.300386947999868,
+      "matched_quotes": 1,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "hold-004",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Symptoms after taking amoxicillin.",
+            "sourceQuote": "developed lip swelling, hoarse voice, wheezing, and severe abdominal cramps 10 min after amoxicillin dose"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "Severe allergic reaction with low SpO2 and hypotension",
+            "sourceQuote": "developed lip swelling, hoarse voice, wheezing, and severe abdominal cramps 10 min after amoxicillin dose"
+          },
+          {
+            "flag": "Hypotension and low BP",
+            "sourceQuote": "SpO2 90%, BP 86/55"
+          }
+        ],
+        "urgency": "URGENT"
+      },
+      "error": null,
+      "latency_s": 10.708236135999869,
+      "matched_quotes": 3,
+      "total_quotes": 3
+    },
+    {
+      "note_id": "hold-005",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Patient expresses intent to harm themselves.",
+            "sourceQuote": "writing a goodbye note and expressing active intent to jump from a bridge"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "Active suicidal ideation",
+            "sourceQuote": "writing a goodbye note and expressing active intent to jump from a bridge"
+          }
+        ],
+        "urgency": "URGENT"
+      },
+      "error": null,
+      "latency_s": 6.128785467999478,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "hold-006",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Acute respiratory distress with low blood pressure and elevated temperature.",
+            "sourceQuote": "RR 30, SpO2 86%, temp 39.1C"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "Acute respiratory distress with hypotension and fever",
+            "sourceQuote": "RR 30, SpO2 86%, temp 39.1C, BP 82/48"
+          }
+        ],
+        "urgency": "URGENT"
+      },
+      "error": null,
+      "latency_s": 8.434447103999446,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "hold-007",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Severe epigastric pain with vomiting and low blood pressure.",
+            "sourceQuote": "sudden severe epigastric pain radiating to back with persistent vomiting and hypotension 88/56"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "Severe abdominal pain, hypotension, tachycardia, jaundiced sclera",
+            "sourceQuote": "sudden severe epigastric pain radiating to back with persistent vomiting and hypotension 88/56; HR 118, jaundiced sclera"
+          }
+        ],
+        "urgency": "URGENT"
+      },
+      "error": null,
+      "latency_s": 9.559792272999402,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "hold-008",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Acute left-sided weakness and slurred speech.",
+            "sourceQuote": "acute left-sided weakness and slurred speech starting 40 minutes ago"
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 4.8961430990002555,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "hold-009",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Normal TSH level.",
+            "sourceQuote": "TSH normal at 2.1 mIU/L"
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 4.5951468209996165,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "hold-010",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Coronary ischemia ruled out.",
+            "sourceQuote": "Coronary ischemia ruled out"
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 4.179464009000185,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "hold-011",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Mild symptoms without severe signs.",
+            "sourceQuote": "mild sore throat and runny nose"
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 4.461933371000669,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "hold-012",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Post-concussion clinic visit with return to full work.",
+            "sourceQuote": "post-concussion clinic visit 3 weeks later, back to full work"
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 4.9411605349996535,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "hold-013",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Mood improvement on medication.",
+            "sourceQuote": "mood markedly improved on sertraline"
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 4.154012402000262,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "hold-014",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "History of GI ulcer bleed.",
+            "sourceQuote": "history of GI ulcer bleed"
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 4.363675919000343,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "hold-015",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Routine contraceptive pill refill with normal blood pressure.",
+            "sourceQuote": "routine contraceptive pill refill, no side effects"
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 3.759683875000519,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "hold-016",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Gout under control with regular medication.",
+            "sourceQuote": "stable gout on allopurinol 300 mg daily"
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 4.709290724999846,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "hold-017",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Dry eyes with seasonal itching improved.",
+            "sourceQuote": "mild dry eyes and seasonal itching improved with artificial tears"
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 3.8983897799998886,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "hold-018",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Routine hearing aid check and earwax irrigation.",
+            "sourceQuote": "routine hearing aid check and earwax irrigation"
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 4.060842311999295,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "hold-019",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Healthy patient with normal blood pressure.",
+            "sourceQuote": "healthy, BP 110/68"
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 3.7817535929998485,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "hold-020",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Current medication regimen.",
+            "sourceQuote": "Takes rosuvastatin 10 mg daily and calcium with vitamin D"
+          },
+          {
+            "summary": "Stable lab results.",
+            "sourceQuote": "DEXA scan shows mild osteopenia stable from two years ago, and fasting lipid panel shows LDL 81 mg/dL and triglycerides 108 mg/dL"
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 10.600250237999717,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    }
+  ]
+}

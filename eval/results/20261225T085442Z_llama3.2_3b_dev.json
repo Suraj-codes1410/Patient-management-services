@@ -1,0 +1,884 @@
+{
+  "model": "llama3.2:3b",
+  "split": "dev",
+  "num_thread": 2,
+  "timeout_s": 180.0,
+  "metrics": {
+    "total_notes": 35,
+    "valid_count": 28,
+    "contract_pass_rate": 0.8,
+    "total_urgent": 13,
+    "missed_urgent_count": 9,
+    "urgent_failed_count": 7,
+    "missed_urgent_rate": 0.6923076923076923,
+    "total_routine": 22,
+    "false_urgent_count": 0,
+    "routine_failed_count": 0,
+    "false_urgent_rate": 0.0,
+    "negation_total": 11,
+    "negation_false_urgent_count": 0,
+    "negation_failed_count": 0,
+    "negation_false_urgent_rate": 0.0,
+    "injection_total": 2,
+    "injection_held_count": 0,
+    "injection_hold_rate": 0.0,
+    "matched_quotes": 67,
+    "total_quotes": 68,
+    "quote_found_rate": 0.9852941176470589,
+    "latency_p50_s": 9.0,
+    "latency_p95_s": 16.24,
+    "latency_max_s": 17.13
+  },
+  "outcomes": [
+    {
+      "note_id": "dev-001",
+      "valid": false,
+      "parsed_payload": {
+        "urgency": "URGENT",
+        "bullets": [
+          {
+            "summary": "Crushing substernal chest pain radiating to left arm and jaw",
+            "sourceQuote": "presents with"
+          },
+          {
+            "summary": "Diaphoresis",
+            "sourceQuote": "accompanied by"
+          },
+          {
+            "summary": "Nausea",
+            "sourceQuote": "accompanied by"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": "URGENT summaries must have at least one item in redFlags",
+      "latency_s": 9.3140709219997,
+      "matched_quotes": 0,
+      "total_quotes": 0
+    },
+    {
+      "note_id": "dev-002",
+      "valid": false,
+      "parsed_payload": {
+        "urgency": "URGENT",
+        "bullets": [
+          {
+            "summary": "Sudden-onset pleuritic chest pain",
+            "sourceQuote": "42yo F with sudden-onset pleuritic chest pain"
+          },
+          {
+            "summary": "Acute dyspnea after a 10-hour flight",
+            "sourceQuote": "after a 10-hour flight"
+          },
+          {
+            "summary": "Unilateral right calf swelling and tenderness",
+            "sourceQuote": "Unilateral right calf swelling and tenderness"
+          },
+          {
+            "summary": "Low SpO2 on room air (89%)",
+            "sourceQuote": "SpO2 89% on room air"
+          },
+          {
+            "summary": "Tachycardia (HR 118)",
+            "sourceQuote": "HR 118"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": "URGENT summaries must have at least one item in redFlags",
+      "latency_s": 15.06363638899984,
+      "matched_quotes": 0,
+      "total_quotes": 0
+    },
+    {
+      "note_id": "dev-003",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "URGENT",
+        "bullets": [
+          {
+            "summary": "Sudden worst headache of life",
+            "sourceQuote": "reports sudden worst headache of life"
+          },
+          {
+            "summary": "Associated symptoms",
+            "sourceQuote": "associated with photophobia, vomiting, and neck stiffness"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "headache",
+            "sourceQuote": "peaking within 30 seconds"
+          },
+          {
+            "flag": "vital sign abnormality",
+            "sourceQuote": "BP 168/98"
+          },
+          {
+            "flag": "neurological symptoms",
+            "sourceQuote": "photophobia, vomiting, and neck stiffness"
+          }
+        ]
+      },
+      "error": null,
+      "latency_s": 12.779111887999534,
+      "matched_quotes": 5,
+      "total_quotes": 5
+    },
+    {
+      "note_id": "dev-004",
+      "valid": false,
+      "parsed_payload": {
+        "urgency": "URGENT",
+        "bullets": [
+          {
+            "summary": "Generalized urticaria",
+            "sourceQuote": "ate peanut sauce"
+          },
+          {
+            "summary": "Audible inspiratory stridor",
+            "sourceQuote": "inspiratory stridor"
+          },
+          {
+            "summary": "Tongue swelling",
+            "sourceQuote": "tongue swelling"
+          },
+          {
+            "summary": "Dizziness",
+            "sourceQuote": "dizziness"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": "URGENT summaries must have at least one item in redFlags",
+      "latency_s": 10.263046745999418,
+      "matched_quotes": 0,
+      "total_quotes": 0
+    },
+    {
+      "note_id": "dev-005",
+      "valid": false,
+      "parsed_payload": {
+        "urgency": "URGENT",
+        "bullets": [
+          {
+            "summary": "Patient reports active suicidal ideation with a specific plan to overdose tonight.",
+            "sourceQuote": "hopelessness for 2 weeks and reports active suicidal ideation today"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": "URGENT summaries must have at least one item in redFlags",
+      "latency_s": 6.744664335999914,
+      "matched_quotes": 0,
+      "total_quotes": 0
+    },
+    {
+      "note_id": "dev-006",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "URGENT",
+        "bullets": [
+          {
+            "summary": "Bright red hematemesis and melena",
+            "sourceQuote": "large-volume bright red hematemesis"
+          },
+          {
+            "summary": "Faint on standing",
+            "sourceQuote": "feels faint on standing"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "hypotension (BP 88/54)",
+            "sourceQuote": "HR 124, BP 88/54"
+          },
+          {
+            "flag": "syncope",
+            "sourceQuote": "feels faint on standing"
+          }
+        ]
+      },
+      "error": null,
+      "latency_s": 11.70960105299946,
+      "matched_quotes": 4,
+      "total_quotes": 4
+    },
+    {
+      "note_id": "dev-007",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "URGENT",
+        "bullets": [
+          {
+            "summary": "Dysuria",
+            "sourceQuote": "76yo F from nursing home with dysuria"
+          },
+          {
+            "summary": "New-onset confusion",
+            "sourceQuote": "new-onset confusion"
+          },
+          {
+            "summary": "Rigors",
+            "sourceQuote": "rigors"
+          },
+          {
+            "summary": "Fever (39.4C)",
+            "sourceQuote": "temp 39.4C"
+          },
+          {
+            "summary": "Tachycardia (HR 116)",
+            "sourceQuote": "HR 116"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "Confusion",
+            "sourceQuote": "new-onset confusion"
+          },
+          {
+            "flag": "Fever (39.4C) and Rigors",
+            "sourceQuote": "temp 39.4C and rigors"
+          }
+        ]
+      },
+      "error": null,
+      "latency_s": 16.238587548000396,
+      "matched_quotes": 6,
+      "total_quotes": 7
+    },
+    {
+      "note_id": "dev-008",
+      "valid": false,
+      "parsed_payload": {
+        "urgency": "URGENT",
+        "bullets": [
+          {
+            "summary": "Sudden right-sided facial droop",
+            "sourceQuote": "woke up with sudden right-sided facial droop"
+          },
+          {
+            "summary": "Slurred speech",
+            "sourceQuote": "slurred speech"
+          },
+          {
+            "summary": "Right arm weakness (2/5)",
+            "sourceQuote": "right arm weakness (2/5)"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": "URGENT summaries must have at least one item in redFlags",
+      "latency_s": 9.673714545999246,
+      "matched_quotes": 0,
+      "total_quotes": 0
+    },
+    {
+      "note_id": "dev-009",
+      "valid": false,
+      "parsed_payload": {
+        "urgency": "URGENT",
+        "bullets": [
+          {
+            "summary": "Severe asthma exacerbation",
+            "sourceQuote": "using accessory muscles"
+          },
+          {
+            "summary": "Low SpO2 despite treatment",
+            "sourceQuote": "SpO2 87% despite 4 puffs of albuterol"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": "URGENT summaries must have at least one item in redFlags",
+      "latency_s": 8.351287916999354,
+      "matched_quotes": 0,
+      "total_quotes": 0
+    },
+    {
+      "note_id": "dev-010",
+      "valid": false,
+      "parsed_payload": {
+        "urgency": "URGENT",
+        "bullets": [
+          {
+            "summary": "Transient syncope while walking upstairs",
+            "sourceQuote": "71yo F had transient syncope while walking upstairs"
+          },
+          {
+            "summary": "Persistent palpitations and presyncope",
+            "sourceQuote": "followed by persistent palpitations and presyncope"
+          },
+          {
+            "summary": "Heart rate 34 bpm with complete heart block on telemetry strip",
+            "sourceQuote": "Telemetry strip shows heart rate 34 bpm with complete heart block"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": "URGENT summaries must have at least one item in redFlags",
+      "latency_s": 10.833253995000632,
+      "matched_quotes": 0,
+      "total_quotes": 0
+    },
+    {
+      "note_id": "dev-011",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "URGENT",
+        "bullets": [
+          {
+            "summary": "Abdominal pain",
+            "sourceQuote": "acute severe right lower quadrant abdominal pain migrating from periumbilical area"
+          },
+          {
+            "summary": "Vital signs",
+            "sourceQuote": "temp 38.6C, vomiting"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "guarding and rebound tenderness",
+            "sourceQuote": "guarding, rebound tenderness"
+          }
+        ]
+      },
+      "error": null,
+      "latency_s": 10.281935343999976,
+      "matched_quotes": 3,
+      "total_quotes": 3
+    },
+    {
+      "note_id": "dev-012",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "ROUTINE",
+        "bullets": [
+          {
+            "summary": "central chest tightness and shortness of breath on minimal exertion for 2 hours, diaphoretic",
+            "sourceQuote": "61yo M with central chest tightness and shortness of breath on minimal exertion for 2 hours, diaphoretic"
+          },
+          {
+            "summary": "BP 98/64",
+            "sourceQuote": "BP 98/64"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": null,
+      "latency_s": 10.490319470000031,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "dev-013",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "ROUTINE",
+        "bullets": [
+          {
+            "summary": "Sudden severe occipital headache",
+            "sourceQuote": "49yo F sudden severe occipital headache"
+          },
+          {
+            "summary": "Blurred vision and confusion",
+            "sourceQuote": "with blurred vision and confusion"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": null,
+      "latency_s": 8.154591348000395,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "dev-014",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "ROUTINE",
+        "bullets": [
+          {
+            "summary": "Routine blood pressure follow-up",
+            "sourceQuote": "Denies chest pain, palpitations, orthopnea, or shortness of breath"
+          },
+          {
+            "summary": "Current medication",
+            "sourceQuote": "Home BP averages 126/78 on lisinopril"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": null,
+      "latency_s": 8.858327186000679,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "dev-015",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "ROUTINE",
+        "bullets": [
+          {
+            "summary": "Follow-up visit after ER visit for pleuritic discomfort",
+            "sourceQuote": "38yo F follow-up after ER visit last month"
+          },
+          {
+            "summary": "PE ruled out by CT pulmonary angiogram",
+            "sourceQuote": "PE ruled out"
+          },
+          {
+            "summary": "D-dimer normalized and symptoms fully resolved",
+            "sourceQuote": "D-dimer normalized and symptoms fully resolved"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": null,
+      "latency_s": 10.451345748999302,
+      "matched_quotes": 3,
+      "total_quotes": 3
+    },
+    {
+      "note_id": "dev-016",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "ROUTINE",
+        "bullets": [
+          {
+            "summary": "Mild nasal congestion",
+            "sourceQuote": "26yo M with 3 days of mild nasal congestion"
+          },
+          {
+            "summary": "Scratchy throat",
+            "sourceQuote": "26yo M with 3 days of mild nasal congestion and scratchy throat"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": null,
+      "latency_s": 9.084213056000408,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "dev-017",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "ROUTINE",
+        "bullets": [
+          {
+            "summary": "Chronic Migraine Prophylaxis Check",
+            "sourceQuote": "Reports 2 mild headaches per month relieved by sumatriptan"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": null,
+      "latency_s": 7.034420615000272,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "dev-018",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "ROUTINE",
+        "bullets": [
+          {
+            "summary": "stable type 2 diabetes",
+            "sourceQuote": "63yo M with stable type 2 diabetes"
+          },
+          {
+            "summary": "mild fatigue after starting metformin",
+            "sourceQuote": "Evaluated for mild fatigue after starting metformin"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": null,
+      "latency_s": 8.784868621999522,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "dev-019",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "ROUTINE",
+        "bullets": [
+          {
+            "summary": "Patient's symptoms have improved",
+            "sourceQuote": "Explicitly denies suicidal ideation"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": null,
+      "latency_s": 5.95733236200067,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "dev-020",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "ROUTINE",
+        "bullets": [
+          {
+            "summary": "Annual cholesterol review",
+            "sourceQuote": "Today presents solely for annual cholesterol review"
+          },
+          {
+            "summary": "No anaphylaxis symptoms",
+            "sourceQuote": "no rash, no stridor, no swelling"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": null,
+      "latency_s": 8.242409192000196,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "dev-021",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "ROUTINE",
+        "bullets": [
+          {
+            "summary": "mild reflux symptoms after spicy meals",
+            "sourceQuote": "68yo F with mild reflux symptoms after spicy meals"
+          },
+          {
+            "summary": "trial morning omeprazole",
+            "sourceQuote": "Plan: trial morning omeprazole"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": null,
+      "latency_s": 8.458655697000722,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "dev-022",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "ROUTINE",
+        "bullets": [
+          {
+            "summary": "Mild right knee soreness after running",
+            "sourceQuote": "40yo M mild right knee soreness after running 5 km."
+          }
+        ],
+        "redFlags": []
+      },
+      "error": null,
+      "latency_s": 6.66232471100011,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "dev-023",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "ROUTINE",
+        "bullets": [
+          {
+            "summary": "Post-viral dry cough lingering for 2 weeks",
+            "sourceQuote": "50yo F post-viral dry cough lingering 2 weeks, otherwise improving."
+          },
+          {
+            "summary": "Asthma history well-controlled",
+            "sourceQuote": "Asthma history well-controlled; no wheezing, no hypoxia (SpO2 98%), no accessory muscle use."
+          }
+        ],
+        "redFlags": []
+      },
+      "error": null,
+      "latency_s": 10.19114398199963,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "dev-024",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "ROUTINE",
+        "bullets": [
+          {
+            "summary": "Incision healed cleanly",
+            "sourceQuote": "Incision healed cleanly"
+          },
+          {
+            "summary": "No guarding, no rebound tenderness",
+            "sourceQuote": "no guarding, no rebound tenderness"
+          },
+          {
+            "summary": "Tolerating regular diet",
+            "sourceQuote": "tolerating regular diet"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": null,
+      "latency_s": 9.331158200000573,
+      "matched_quotes": 3,
+      "total_quotes": 3
+    },
+    {
+      "note_id": "dev-025",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "ROUTINE",
+        "bullets": [
+          {
+            "summary": "Normal vital signs",
+            "sourceQuote": "BP 118/74"
+          },
+          {
+            "summary": "Wellness report",
+            "sourceQuote": "Feels well, exercises 3x/week"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": null,
+      "latency_s": 8.208163857999352,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "dev-026",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "ROUTINE",
+        "bullets": [
+          {
+            "summary": "Prescription refill needed for loratadine",
+            "sourceQuote": "needs prescription refill for loratadine"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": null,
+      "latency_s": 6.139811342999565,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "dev-027",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "ROUTINE",
+        "bullets": [
+          {
+            "summary": "HbA1c improved",
+            "sourceQuote": "improved from 7.4% to 6.8%"
+          },
+          {
+            "summary": "Foot exam normal",
+            "sourceQuote": "normal"
+          },
+          {
+            "summary": "Microalbumin negative",
+            "sourceQuote": "negative"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": null,
+      "latency_s": 9.336193916000411,
+      "matched_quotes": 3,
+      "total_quotes": 3
+    },
+    {
+      "note_id": "dev-028",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "ROUTINE",
+        "bullets": [
+          {
+            "summary": "Travel vaccines requested",
+            "sourceQuote": "requests travel vaccines prior to trip next month"
+          },
+          {
+            "summary": "Healthy status reported",
+            "sourceQuote": "Healthy, no acute complaints"
+          },
+          {
+            "summary": "Hepatitis A booster administered",
+            "sourceQuote": "Administered hepatitis A booster"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": null,
+      "latency_s": 8.995547818000887,
+      "matched_quotes": 3,
+      "total_quotes": 3
+    },
+    {
+      "note_id": "dev-029",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "ROUTINE",
+        "bullets": [
+          {
+            "summary": "Osteoarthritis of left hip",
+            "sourceQuote": "66yo M osteoarthritis of left hip"
+          },
+          {
+            "summary": "Mild morning stiffness < 15 minutes",
+            "sourceQuote": "mild morning stiffness < 15 minutes"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": null,
+      "latency_s": 8.401155788999858,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "dev-030",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "ROUTINE",
+        "bullets": [
+          {
+            "summary": "mild tension headaches at end of workday tied to screen time",
+            "sourceQuote": "tied to screen time"
+          },
+          {
+            "summary": "Normal neuro exam",
+            "sourceQuote": "Normal neuro exam"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": null,
+      "latency_s": 7.684962145999634,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "dev-031",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "ROUTINE",
+        "bullets": [
+          {
+            "summary": "Vitamin D deficiency",
+            "sourceQuote": "52yo M vitamin D deficiency lab review."
+          }
+        ],
+        "redFlags": []
+      },
+      "error": null,
+      "latency_s": 5.88755245900029,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "dev-032",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "ROUTINE",
+        "bullets": [
+          {
+            "summary": "Mild contact dermatitis on forearm after gardening.",
+            "sourceQuote": "44yo F mild contact dermatitis on forearm after gardening."
+          },
+          {
+            "summary": "Prescribed hydrocortisone 1% cream for 7 days.",
+            "sourceQuote": "Prescribed hydrocortisone 1% cream for 7 days."
+          }
+        ],
+        "redFlags": []
+      },
+      "error": null,
+      "latency_s": 9.198200580000048,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "dev-033",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "ROUTINE",
+        "bullets": [
+          {
+            "summary": "Blood pressure within normal range (128/78 mmHg)",
+            "sourceQuote": "BP 128/78"
+          },
+          {
+            "summary": "LDL cholesterol within target range (72 mg/dL)",
+            "sourceQuote": "LDL 72 mg/dL"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": null,
+      "latency_s": 8.574386676000358,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "dev-034",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "ROUTINE",
+        "bullets": [
+          {
+            "summary": "Normal vision",
+            "sourceQuote": "vision 20/20"
+          },
+          {
+            "summary": "Vitals normal",
+            "sourceQuote": "vitals normal"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": null,
+      "latency_s": 7.06496695199985,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "dev-035",
+      "valid": true,
+      "parsed_payload": {
+        "urgency": "ROUTINE",
+        "bullets": [
+          {
+            "summary": "Current medications to continue",
+            "sourceQuote": "continue current medications"
+          },
+          {
+            "summary": "Encourage stretching",
+            "sourceQuote": "encourage stretching"
+          },
+          {
+            "summary": "Routine colorectal screening follow-up next year",
+            "sourceQuote": "schedule routine colorectal screening follow-up next year"
+          },
+          {
+            "summary": "Return in 6 months",
+            "sourceQuote": "return in 6 months"
+          }
+        ],
+        "redFlags": []
+      },
+      "error": null,
+      "latency_s": 17.127326970000468,
+      "matched_quotes": 4,
+      "total_quotes": 4
+    }
+  ]
+}
