@@ -229,17 +229,9 @@ Patient-management-services/
 ├── docker-compose.yml    # Full local stack (Postgres 17 ×3, Kafka KRaft, 5 services)
 ├── docs/
 │   ├── images/           # Hero banner, pipeline art, architecture & auth SVGs
-│   └── phases/           # Phase 1–6 PDF remediation reports
+│   └── phases/           # Phase markdown reports
 └── tasks/                # Phased plan.md and todo.md tracking checklists
 ```
-
-### Remediation Phase Reports (PDF)
-- [Phase 1 — Unblock Compilation & Startup](docs/phases/phase-1-summary.pdf)
-- [Phase 2 — Request Handling, Auth & Validation](docs/phases/phase-2-summary.pdf)
-- [Phase 3 — Data Integrity, Resilience & Real Tests](docs/phases/phase-3-summary.pdf)
-- [Phase 4 — Security Hardening](docs/phases/phase-4-summary.pdf)
-- [Phase 5 — Build Hygiene, Infrastructure & Local Dev](docs/phases/phase-5-summary.pdf)
-- [Phase 6 — Billing Persistence, Event DLT & Alignment](docs/phases/phase-6-summary.pdf)
 
 ---
 

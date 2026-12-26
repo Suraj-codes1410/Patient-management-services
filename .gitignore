@@ -83,3 +83,10 @@ Thumbs.db
 
 # AWS credentials
 .aws/
+
+# Local phase summary PDFs (kept on disk for personal reading, not pushed)
+docs/phases/*.pdf
+
+# Python bytecode
+__pycache__/
+*.py[cod]
