@@ -1,8 +1,16 @@
+<p align="center">
+  <img src="docs/images/hero-banner.jpg" alt="Patient Management Services banner" width="100%" />
+</p>
+
 # Patient Management Services
 
 Async local AI clinical note summaries built with Java 21, Spring Boot 3.4.1, Kafka, PostgreSQL 17, Ollama (`llama3.2:3b`), and Next.js.
 
-> **Demo video (placeholder):** _60–90 s local walkthrough to be embedded here after final review._
+**Demo video (85 s, 820 KB, 1280×720, no audio):** [Watch or download `docs/media/demo.mp4`](docs/media/demo.mp4)
+
+<video src="docs/media/demo.mp4" controls muted playsinline width="100%">
+  <a href="docs/media/demo.mp4">Watch demo video (docs/media/demo.mp4)</a>
+</video>
 
 ---
 
@@ -37,6 +45,18 @@ This is a **portfolio project using synthetic data only**. It is not a clinical 
 7. The UI reads live updates from `GET /api/summaries/{jobId}/stream` using `fetch()` + `ReadableStream` with a Bearer header (no `?token=` query param) and loads hops from `GET /api/traces/{traceId}`.
 
 *For a summary request, `trace.events` covers **only `api-gateway` and `analytics-service`** (`patient-service` and `billing-service` emit separate hops only on patient creation; `auth-service` does not emit trace events).*
+
+### Auth & RBAC Flow
+
+<p align="center">
+  <img src="docs/images/auth-flow.svg" alt="JWT validation, header stripping, and RBAC flow across api-gateway, auth-service, and patient-service" width="100%" />
+</p>
+
+### Patient & Billing Event Flow
+
+<p align="center">
+  <img src="docs/images/event-pipeline.jpg" alt="Patient creation calling gRPC billing and emitting Kafka patient events" width="100%" />
+</p>
 
 Patient CRUD and gRPC billing flow details are in [docs/reference.md](docs/reference.md).
 
