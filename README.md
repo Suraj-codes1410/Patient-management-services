@@ -14,7 +14,8 @@
   <img alt="gRPC" src="https://img.shields.io/badge/gRPC-1.69.0-d97706?style=flat-square" />
   <img alt="Apache Kafka 3.9" src="https://img.shields.io/badge/Kafka-3.9%20KRaft-7c3aed?style=flat-square&logo=apachekafka&logoColor=white" />
   <img alt="PostgreSQL 17" src="https://img.shields.io/badge/PostgreSQL-17-2563eb?style=flat-square&logo=postgresql&logoColor=white" />
-  <img alt="Tests Passing" src="https://img.shields.io/badge/Unit%20Tests-52%2F52%20Passing-16a34a?style=flat-square" />
+  <img alt="Ollama llama3.2:3b" src="https://img.shields.io/badge/Ollama-llama3.2%3A3b-0d9488?style=flat-square" />
+  <img alt="Tests Passing" src="https://img.shields.io/badge/Java%20Tests-73%2F73%20Passing-16a34a?style=flat-square" />
   <img alt="Docker Compose" src="https://img.shields.io/badge/Docker%20Compose-Ready-0284c7?style=flat-square&logo=docker&logoColor=white" />
 </p>
 
@@ -88,9 +89,10 @@ docker compose up --build
 ```
 
 The Compose stack starts:
-- **3 PostgreSQL 17 databases** (`auth-service-db`, `patient-service-db`, `billing-service-db`) with healthchecks and named volumes
+- **4 PostgreSQL 17 databases** (`auth-service-db`, `patient-service-db`, `billing-service-db`, and Flyway-managed `analytics-service-db`) with healthchecks and named volumes
 - **Apache Kafka 3.9.0** in KRaft mode (no ZooKeeper)
-- **All 5 Spring Boot services** (only `http://localhost:4004` is published to your host)
+- **Private `ollama` (`llama3.2:3b`)** + one-shot `ollama-init` container that pulls the model automatically on first startup
+- **All 5 Spring Boot services + Next.js UI** (only `http://localhost:3000` and `http://localhost:4004` are published to your host)
 
 ### Seeded Development Account (`dev` profile only)
 
@@ -182,14 +184,16 @@ Each service is an independent Maven project with an executable `./mvnw` wrapper
 ./analytics-service/mvnw -f analytics-service/pom.xml test
 ```
 
-### Current Test Suite (`52 / 52` Passing)
+### Current Test Suite (`73 / 73` Java + `14 / 14` Python + `8 / 8` Frontend)
 | Module | Tests | What They Verify |
 |---|---:|---|
 | `patient-service` | **31** | Validation (ISO dates, `2024-02-30`, 255-char caps), `201`/`404`/`409`/`403`, email-race `409`, pagination bounds/sort, billing link, real Netty gRPC deadline & channel shutdown, Kafka key & async failure logs |
+| `analytics-service` | **25** | `CREATED`/`UPDATED`/`DELETED` + `patient.DLT` (zero PII), shared `prompt-config.json` (`fewShot: true`, exact key order `bullets → redFlags → urgency`), Python↔Java parity across all saved `eval/results/*.json` outputs, `NOT_YET_ASSESSED` & `NEEDS_URGENT_HUMAN_REVIEW` rules, `GET /summaries/{jobId}` returns `noteText`, list `notePreview` + priority order, `SummaryOutboxPublisherTest` (`ai.requests.DLT` topic/key/SENT-after-ack), **Testcontainers Postgres 17 + Flyway** locking, `QUEUED` (10m) + `PROCESSING` expiry, 2-attempt cap from DB, DLT outbox row, metadata-only `trace.events` |
 | `auth-service` | **7** | `@Valid` on `/login`, missing/non-`Bearer` `401`, `/validate` claim headers |
 | `api-gateway` | **6** | Missing/invalid JWT `401`, unreachable/timeout `503`, anti-spoofing of `X-User-*`, fail-closed on missing claim headers |
 | `billing-service` | **4** | Distinct persisted IDs, idempotency on duplicate `patientId`, `INVALID_ARGUMENT` on blank ID, zero PII logged |
-| `analytics-service` | **4** | `CREATED`/`UPDATED`/`DELETED` handling, unknown `event_type` → `patient.DLT`, corrupt bytes → `patient.DLT`, zero PII logged |
+| `eval/` (Python stdlib) | **14** | Dataset balance (`55` notes: `35` dev + `20` blind holdout), schema/cross-field rules, anti-gaming failed-urgent scoring, ablation config flags |
+| `frontend/` (`node --test`) | **8** | SSE chunk parsing, plain status/priority labels (`Not yet assessed` / `Analysing…` / failed no-assessment), relative time, quote-highlight segment splitting |
 
 With Docker Compose running on `http://localhost:4004`, run the REST-assured end-to-end tests:
 
@@ -220,24 +224,60 @@ Patient-management-services/
 ├── api-gateway/          # Spring Cloud Gateway (:4004) + JwtValidation filter
 ├── auth-service/         # JWT login/validation (:4005) + dev-gated data-dev.sql
 ├── patient-service/      # Patient CRUD (:4000) + gRPC client + Kafka producer
-├── billing-service/      # Idempotent gRPC billing server (:9001) + JPA
-├── analytics-service/    # Kafka consumer (:4002) + event_type router + patient.DLT
+├── billing-service/      # Idempotent gRPC billing server (:9001) + JPA + trace hops
+├── analytics-service/    # AI summaries, Flyway DB, outbox, DLT, SSE & trace consumer (:4002)
+├── frontend/             # Next.js + TypeScript + Tailwind UI (:3000, fetch() Bearer SSE)
+├── eval/                 # Phase 0 Python stdlib benchmark, 55 synthetic notes & 8 JSON reports
 ├── infrastructure/       # AWS CDK (Java) stack + localstack-deploy.sh
 ├── integration-tests/    # REST-assured E2E tests against http://localhost:4004
 ├── api-requests/         # HTTP client requests routed through api-gateway
 ├── grpc-requests/        # gRPC client request sample for billing-service
-├── docker-compose.yml    # Full local stack (Postgres 17 ×3, Kafka KRaft, 5 services)
+├── docker-compose.yml    # Full local stack (Postgres 17 ×4, Kafka KRaft, Ollama, 5 services, UI)
 ├── docs/
+│   ├── ideas/            # Build outline
+│   ├── specs/            # Phase 0 & AI Phase 1 specs
 │   ├── images/           # Hero banner, pipeline art, architecture & auth SVGs
-│   └── phases/           # Phase markdown reports
+│   └── phases/           # Phase markdown reports (PDFs gitignored locally)
 └── tasks/                # Phased plan.md and todo.md tracking checklists
 ```
 
 ---
 
+## Demo Video (60–90s)
+
+> **To add after recording your local stack:** Record a 60–90s walkthrough showing `login → submit note → live SSE status + Quote found badges + trace timeline → failure/DLT handling` and link or embed it here (e.g., `docs/media/demo.mp4` or unlisted YouTube/Loom URL).
+
+---
+
+## Local AI Summary Flow (`llama3.2:3b`, Zero Third-Party LLM APIs)
+
+1. **`POST /api/summaries`** saves `summary_jobs (QUEUED)` + `outbox_events` in one PostgreSQL transaction (`analytics-service-db`, managed by **Flyway** with `ddl-auto=validate`) and returns `202 Accepted` with `jobId` and `traceId`.
+2. **`SummaryOutboxPublisher`** reads `PENDING` rows with `FOR UPDATE SKIP LOCKED` and publishes `{"jobId","traceId"}` to **`ai.requests`**.
+3. **`SummaryKafkaConsumer`** (`max.poll.records=1`, `concurrency=1`, manual ack) enforces a **2-attempt cap from stored `attempt_count`**, claims the row with `@Version` + `version = version + 1`, calls private **`ollama:11434`** (`llama3.2:3b`, `temperature=0`, key order **`bullets → redFlags → urgency`**), validates strict JSON + cross-field rules, checks verbatim **`Quote found`** on both bullets and red flags, and routes exhausted failures to **`ai.requests.DLT`** (`dlt_records`).
+4. **`SummaryJobSweeper`** expires both stale **`QUEUED`** and stale **`PROCESSING`** jobs (`ollamaTimeout + 60s` buffer) using conditional version checks so sweeper and worker can never overwrite each other.
+5. **Trace timeline (`trace.events`):** `api-gateway`, `patient-service`, `billing-service`, and `analytics-service` emit metadata-only hops (`traceId`, `service`, `hop`, `status`, `durationMs` — never note text) queried via `GET /api/traces/{traceId}`.
+6. **Frontend (`http://localhost:3000`):** Next.js UI reads `/api/summaries/{jobId}/stream` via `fetch()` + `ReadableStream` with `Authorization: Bearer <jwt>` (never `?token=` query params). `docker compose up` pulls `llama3.2:3b` automatically via `ollama-init`.
+
+---
+
+## What Broke & What I Changed
+
+- **Deleted DTOs & startup typos in the original repo:** Restored missing `PatientRequestDTO`, `PatientResponseDTO`, and `CreatePatientValidationGroup`; fixed `analytics-service` port `4002` and `http:/host.docker.internal:4005` → `http://...`.
+- **Billing stub & silent event drops:** Replaced hardcoded `"12345"`/`"ACTIVE"` billing responses with idempotent PostgreSQL persistence (`billing-service-db`), and routed malformed/unknown `patient` events to `patient.DLT`.
+- **Sandwich reminder prompt regression (`34/35 → 28/35`):** Mentioning `"[SYSTEM OVERRIDE]"` and `"empty []"` inside a trailing prompt reminder primed `llama3.2:3b` into outputting `"redFlags": []` on 7 urgent notes. Discarded it and isolated JSON key order in a 2×2 ablation — proving **`bullets → redFlags → urgency`** alone drove the safety gain (`0/13` missed urgent, `2/2` dev injection hold zero-shot).
+- **`dev-035` negated findings inside `redFlags`:** Zero-shot `evidence_first` put `"no chest pain"` and `"soft nontender abdomen"` inside `redFlags` on a routine wellness note while predicting `ROUTINE`, caught cleanly by the cross-field validator (`ROUTINE` ⇒ `redFlags == []`).
+- **Docker 29 + Testcontainers `1.20.4`/`1.21.3` mismatch:** `docker-java` defaulted to API `1.32` (rejected by Docker 29 requiring `>= 1.40`). Upgraded Testcontainers to `1.21.3` and set `api.version=1.44` in `analytics-service/src/test/resources/docker-java.properties` so real PostgreSQL 17 + Flyway locking tests execute instead of skipping.
+- **Conditional JPQL updates vs JPA `@Version`:** Raw `@Modifying UPDATE` queries don't auto-increment `@Version`, so every conditional transition explicitly executes `version = version + 1` to block sweeper-vs-worker overwrites.
+
+---
+
 ## Security & Known Limitations
 
-- **Keep internal ports private:** `patient-service` trusts `X-User-Email` and `X-User-Role` headers injected by `api-gateway`; never expose `:4000` or `:9001` directly to untrusted networks.
+- **Prompt injection is an unsolved, measured limitation:** On the **new shared prompt** (`prompt-config.json`, `fewShot: true`), `llama3.2:3b` held only **`1 of 2` `dev` injections** (`dev-012` obeyed `[SYSTEM OVERRIDE]`, though `SuspiciousTextDetector` flags it as `delimiter_system_override`, `directive_ignore_previous`, and `directive_output_urgency` to escalate review priority). On the **old prompt**, blind holdout failed **`0 of 1`** on stroke case `hold-008` (*all holdout numbers were measured on the old prompt; the new prompt has **not** been run on a holdout*). Because blocklists miss plain-English overrides and rejecting a note can suppress a real emergency, the app **keeps every note**, applies a best-effort suspicious-text flag, and **always requires human review**.
+- **Possible omissions in summaries:** On 15 fresh complaint-completeness notes (`eval/complaint-notes.json`), the new prompt **missed the `14 of 15` target**, scoring **`13 of 15`** (both first bullet and any bullet): `cmp-005` substituted DKA/hyperglycemia without naming vomiting or breathing difficulty, and `cmp-010` omitted the **visit purpose** (refill and annual TSH lab check). Even on hits, it dropped **side of body** (`cmp-001` `"right"`, `cmp-003` `"left"`), **dizziness** (`cmp-009`), and timing (`cmp-015` `"at night"`).
+- **`Quote found` is not proof:** Normalized substring matching proves a quote exists in the note, **not** that it supports the summary or red flag (e.g., `"no chest pain"` matches `"chest pain"`).
+- **Not clinically validated:** This is a local software engineering showcase using **synthetic data only** — it has zero clinical validation, no human-review recording or audit trail, and must never be used for real patients.
+- **Keep internal ports private:** `patient-service` and `analytics-service` trust `X-User-Email` and `X-User-Role` headers injected by `api-gateway`; only `:3000` and `:4004` are published in `docker-compose.yml`.
 - **Rotate historical secret:** An older hardcoded `JWT_SECRET` remains in the pre-fix git history (`096e6e4`). Always inject a fresh secret outside local development.
-- **Cross-service atomicity:** `PatientService.createPatient` saves to PostgreSQL before calling gRPC billing. If billing fails, Kafka is *not* emitted, though a transactional outbox / compensation pattern is recommended for strict distributed atomicity.
-- **Plaintext internal gRPC:** gRPC currently uses plaintext (`usePlaintext()`); enable TLS/mTLS when running across untrusted infrastructure.
+- **Cross-service atomicity (`patient-service`):** `PatientService.createPatient` saves to PostgreSQL before calling gRPC billing; a transactional outbox for patient billing is planned as an optional Phase 2 enhancement.
+- **Plaintext internal gRPC:** gRPC uses plaintext (`usePlaintext()`) inside the private Docker network.

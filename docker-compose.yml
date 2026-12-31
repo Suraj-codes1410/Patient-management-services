@@ -41,6 +41,20 @@ services:
     volumes:
       - billing-db-data:/var/lib/postgresql/data
 
+  analytics-service-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: db
+      POSTGRES_USER: admin_user
+      POSTGRES_PASSWORD: ${ANALYTICS_DB_PASSWORD:-dev_password_change_me}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin_user -d db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - analytics-db-data:/var/lib/postgresql/data
+
   kafka:
     image: apache/kafka:3.9.0
     environment:
@@ -54,11 +68,34 @@ services:
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
     healthcheck:
       test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
       interval: 10s
       timeout: 10s
       retries: 10
+
+  # Private local LLM container (no host port exposed; no third-party LLM API calls).
+  ollama:
+    image: ollama/ollama:0.5.7
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+
+  # One-shot init container so fresh `docker compose up` pulls llama3.2:3b automatically.
+  ollama-init:
+    image: ollama/ollama:0.5.7
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c", "ollama pull llama3.2:3b"]
+    restart: "no"
+    depends_on:
+      ollama:
+        condition: service_healthy
 
   auth-service:
     build: ./auth-service
@@ -69,7 +106,6 @@ services:
       SPRING_DATASOURCE_USERNAME: admin_user
       SPRING_DATASOURCE_PASSWORD: ${AUTH_DB_PASSWORD:-dev_password_change_me}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      # Local-only placeholder (32+ bytes Base64); always override JWT_SECRET outside local dev.
       JWT_SECRET: ${JWT_SECRET:-ZGV2LW9ubHktc2VjcmV0LWtleS1jaGFuZ2UtYmVmb3JlLXByb2Q=}
     depends_on:
       auth-service-db:
@@ -82,17 +118,31 @@ services:
       SPRING_DATASOURCE_USERNAME: admin_user
       SPRING_DATASOURCE_PASSWORD: ${BILLING_DB_PASSWORD:-dev_password_change_me}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     depends_on:
       billing-service-db:
+        condition: service_healthy
+      kafka:
         condition: service_healthy
 
   analytics-service:
     build: ./analytics-service
     environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://analytics-service-db:5432/db
+      SPRING_DATASOURCE_USERNAME: admin_user
+      SPRING_DATASOURCE_PASSWORD: ${ANALYTICS_DB_PASSWORD:-dev_password_change_me}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+      OLLAMA_NUM_THREAD: ${OLLAMA_NUM_THREAD:-2}
+      OLLAMA_TIMEOUT_MS: ${OLLAMA_TIMEOUT_MS:-120000}
     depends_on:
+      analytics-service-db:
+        condition: service_healthy
       kafka:
         condition: service_healthy
+      ollama-init:
+        condition: service_completed_successfully
 
   patient-service:
     build: ./patient-service
@@ -113,19 +163,38 @@ services:
       kafka:
         condition: service_healthy
 
-  # Only the API gateway is exposed on the host so clients cannot bypass JWT validation
-  # or spoof X-User-Role headers directly against patient-service:4000.
+  # Only the API gateway (4004) and local UI (3000) are published to the host.
   api-gateway:
     build: ./api-gateway
     ports:
       - "4004:4004"
     environment:
       AUTH_SERVICE_URL: http://auth-service:4005
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
     depends_on:
-      - auth-service
-      - patient-service
+      kafka:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+      patient-service:
+        condition: service_started
+      analytics-service:
+        condition: service_started
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:4004
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api-gateway
 
 volumes:
   auth-db-data:
   patient-db-data:
   billing-db-data:
+  analytics-db-data:
+  ollama-models:

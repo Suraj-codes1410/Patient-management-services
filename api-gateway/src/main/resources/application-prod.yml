@@ -2,8 +2,29 @@ server:
   port: 4004 # Gateway listens on port 4004
 
 spring:
+  kafka:
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
   cloud:
     gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins:
+              - "${CORS_ALLOWED_ORIGINS:http://localhost:3000}"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders:
+              - Authorization
+              - Content-Type
+              - X-Trace-Id
+            exposedHeaders:
+              - X-Trace-Id
       routes:
         - id: auth-service-route
           uri: http://host.docker.internal:4005
@@ -17,6 +38,24 @@ spring:
           uri: http://host.docker.internal:4000
           predicates:
             - Path=/api/patients/**
+          filters:
+            - StripPrefix=1
+            - JwtValidation
+
+        # Route for /api/summaries/** to analytics-service
+        - id: summary-service-route
+          uri: http://host.docker.internal:4002
+          predicates:
+            - Path=/api/summaries/**
+          filters:
+            - StripPrefix=1
+            - JwtValidation
+
+        # Route for /api/traces/** to analytics-service
+        - id: trace-service-route
+          uri: http://host.docker.internal:4002
+          predicates:
+            - Path=/api/traces/**
           filters:
             - StripPrefix=1
             - JwtValidation
