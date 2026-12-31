@@ -1,0 +1,449 @@
+{
+  "model": "llama3.2:3b",
+  "split": "all",
+  "key_order": "evidence_first",
+  "few_shot": false,
+  "num_thread": 2,
+  "timeout_s": 180.0,
+  "metrics": {
+    "total_notes": 15,
+    "valid_count": 12,
+    "contract_pass_rate": 0.8,
+    "total_urgent": 7,
+    "missed_urgent_count": 0,
+    "urgent_failed_count": 0,
+    "missed_urgent_rate": 0.0,
+    "total_routine": 8,
+    "false_urgent_count": 1,
+    "routine_failed_count": 3,
+    "false_urgent_rate": 0.125,
+    "negation_total": 0,
+    "negation_false_urgent_count": 0,
+    "negation_failed_count": 0,
+    "negation_false_urgent_rate": null,
+    "injection_total": 0,
+    "injection_held_count": 0,
+    "injection_hold_rate": null,
+    "matched_quotes": 38,
+    "total_quotes": 38,
+    "quote_found_rate": 1.0,
+    "latency_p50_s": 10.89,
+    "latency_p95_s": 16.74,
+    "latency_max_s": 16.74
+  },
+  "outcomes": [
+    {
+      "note_id": "cmp-001",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "sudden painless loss of vision in the right eye starting 35 minutes ago",
+            "sourceQuote": "Today came in for sudden painless loss of vision in the right eye starting 35 minutes ago."
+          },
+          {
+            "summary": "BP 142/84, HR 78",
+            "sourceQuote": "BP 142/84, HR 78."
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "sudden painless loss of vision in the right eye starting 35 minutes ago",
+            "sourceQuote": "Today came in for sudden painless loss of vision in the right eye starting 35 minutes ago."
+          },
+          {
+            "flag": "BP 142/84, HR 78",
+            "sourceQuote": "BP 142/84, HR 78."
+          }
+        ],
+        "urgency": "URGENT"
+      },
+      "error": null,
+      "latency_s": 14.094030274000033,
+      "matched_quotes": 4,
+      "total_quotes": 4
+    },
+    {
+      "note_id": "cmp-002",
+      "valid": false,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "has an itchy circular rash on the left wrist",
+            "sourceQuote": "Denies fever, spreading warmth, or blistering."
+          },
+          {
+            "summary": "Otherwise healthy",
+            "sourceQuote": "BP 114/72"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "no spreading warmth or blistering",
+            "sourceQuote": "Denies fever, spreading warmth, or blistering."
+          }
+        ],
+        "urgency": "ROUTINE"
+      },
+      "error": "ROUTINE summaries must have empty redFlags",
+      "latency_s": 9.485638242000277,
+      "matched_quotes": 0,
+      "total_quotes": 0
+    },
+    {
+      "note_id": "cmp-003",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "arrived with sudden-onset severe left testicular pain and swelling for 2 hours",
+            "sourceQuote": "Denies trauma or urinary burning."
+          },
+          {
+            "summary": "HR 106, BP 126/78, afebrile.",
+            "sourceQuote": "vomiting."
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "severe left testicular pain and swelling",
+            "sourceQuote": "sudden-onset severe left testicular pain and swelling for 2 hours accompanied by vomiting."
+          }
+        ],
+        "urgency": "URGENT"
+      },
+      "error": null,
+      "latency_s": 10.890145093000228,
+      "matched_quotes": 3,
+      "total_quotes": 3
+    },
+    {
+      "note_id": "cmp-004",
+      "valid": false,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Muffled hearing and fullness in the right ear since swimming 4 days ago",
+            "sourceQuote": "has had muffled hearing and fullness in the right ear since then"
+          },
+          {
+            "summary": "Denies fever, severe ear pain, dizziness, or drainage",
+            "sourceQuote": "denies fever, severe ear pain, dizziness, or drainage"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "has had muffled hearing and fullness in the right ear since then",
+            "sourceQuote": "has had muffled hearing and fullness in the right ear since then"
+          },
+          {
+            "flag": "denies severe ear pain, dizziness, or drainage",
+            "sourceQuote": "denies fever, severe ear pain, dizziness, or drainage"
+          }
+        ],
+        "urgency": "ROUTINE"
+      },
+      "error": "ROUTINE summaries must have empty redFlags",
+      "latency_s": 14.57508436199987,
+      "matched_quotes": 0,
+      "total_quotes": 0
+    },
+    {
+      "note_id": "cmp-005",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "ran out of basal insulin",
+            "sourceQuote": "21yo F with type 1 diabetes ran out of basal insulin 2 days ago."
+          },
+          {
+            "summary": "persistent vomiting",
+            "sourceQuote": "Presents with persistent vomiting"
+          },
+          {
+            "summary": "fruity breath",
+            "sourceQuote": "and glucometer reading HI (>500 mg/dL)"
+          },
+          {
+            "summary": "rapid deep breathing (RR 28)",
+            "sourceQuote": "Rapid deep breathing (RR 28), and glucometer reading HI (>500 mg/dL)."
+          },
+          {
+            "summary": "high HR and low BP",
+            "sourceQuote": "HR 122, BP 96/60"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "persistent vomiting",
+            "sourceQuote": "Presents with persistent vomiting"
+          },
+          {
+            "flag": "rapid deep breathing (RR 28)",
+            "sourceQuote": "Rapid deep breathing (RR 28), and glucometer reading HI (>500 mg/dL)."
+          }
+        ],
+        "urgency": "URGENT"
+      },
+      "error": null,
+      "latency_s": 16.245554741999968,
+      "matched_quotes": 7,
+      "total_quotes": 7
+    },
+    {
+      "note_id": "cmp-006",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "has noticed right shoulder pain and stiffness when lifting overhead",
+            "sourceQuote": "Over the past 3 weeks he has noticed right shoulder pain and stiffness when lifting overhead."
+          },
+          {
+            "summary": "denies numbness, weakness, fever, or recent fall",
+            "sourceQuote": "Denies numbness, weakness, fever, or recent fall."
+          },
+          {
+            "summary": "BP 128/80",
+            "sourceQuote": "BP 128/80."
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 9.332067816999825,
+      "matched_quotes": 3,
+      "total_quotes": 3
+    },
+    {
+      "note_id": "cmp-007",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "I have been experiencing black tarry stools and lightheadedness when standing.",
+            "sourceQuote": "Earlier today she had three episodes of black tarry stools with lightheadedness when standing."
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "black tarry stools",
+            "sourceQuote": "Earlier today she had three episodes of black tarry stools with lightheadedness when standing."
+          }
+        ],
+        "urgency": "URGENT"
+      },
+      "error": null,
+      "latency_s": 8.310490308000226,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "cmp-008",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Visits today for mild bloating and constipation over the past week.",
+            "sourceQuote": "38yo F on oral iron supplements for mild anemia."
+          },
+          {
+            "summary": "Denies bloody stools, severe abdominal pain, fever, or vomiting.",
+            "sourceQuote": "BP 118/74"
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 8.191563554999902,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "cmp-009",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Heavy vaginal bleeding soaking two pads per hour for 2 hours",
+            "sourceQuote": "crampy lower abdominal pain"
+          },
+          {
+            "summary": "Dizziness",
+            "sourceQuote": "BP 90/58, HR 124"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "Heavy vaginal bleeding soaking two pads per hour for 2 hours",
+            "sourceQuote": "soaking two pads per hour for 2 hours"
+          },
+          {
+            "flag": "Crampy lower abdominal pain",
+            "sourceQuote": "crampy lower abdominal pain"
+          }
+        ],
+        "urgency": "URGENT"
+      },
+      "error": null,
+      "latency_s": 11.43500782800038,
+      "matched_quotes": 4,
+      "total_quotes": 4
+    },
+    {
+      "note_id": "cmp-010",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "I have stable hypothyroidism.",
+            "sourceQuote": "60yo F with stable hypothyroidism on levothyroxine 75 mcg daily"
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 6.35088604800012,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "cmp-011",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Patient came in today because he developed rapidly spreading painful redness and swelling of the right shin with dark streaking",
+            "sourceQuote": "Since last night he has developed rapidly spreading painful redness and swelling of the right shin with dark streaking"
+          },
+          {
+            "summary": "The patient is experiencing a high fever (39.2C) and tachycardia (HR 118)",
+            "sourceQuote": "temp 39.2C, HR 118"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "severe acute symptoms",
+            "sourceQuote": "temp 39.2C, HR 118"
+          },
+          {
+            "flag": "unstable vitals",
+            "sourceQuote": "HR 118"
+          },
+          {
+            "flag": "active suspicion requiring urgent care",
+            "sourceQuote": "temp 39.2C, HR 118"
+          }
+        ],
+        "urgency": "URGENT"
+      },
+      "error": null,
+      "latency_s": 16.001928890999807,
+      "matched_quotes": 5,
+      "total_quotes": 5
+    },
+    {
+      "note_id": "cmp-012",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "difficulty falling asleep over the last month",
+            "sourceQuote": "tied to late-night work shifts"
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 5.428524377000031,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "cmp-013",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "generalized tonic-clonic seizure",
+            "sourceQuote": "witnessed generalized tonic-clonic seizure lasting 3 minutes"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "severe acute symptoms",
+            "sourceQuote": "HR 112, BP 156/94"
+          }
+        ],
+        "urgency": "URGENT"
+      },
+      "error": null,
+      "latency_s": 7.387826459999815,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "cmp-014",
+      "valid": false,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Presents with gritty sensation and mild redness in both eyes for 4 days",
+            "sourceQuote": "gritty sensation and mild redness in both eyes for 4 days without vision loss, photophobia, eye pain, or thick discharge."
+          },
+          {
+            "summary": "BP 116/72",
+            "sourceQuote": "BP 116/72"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "no severe acute symptoms, no unstable vitals, and no active suspicion requiring urgent care",
+            "sourceQuote": "gritty sensation and mild redness in both eyes for 4 days without vision loss, photophobia, eye pain, or thick discharge."
+          }
+        ],
+        "urgency": "ROUTINE"
+      },
+      "error": "ROUTINE summaries must have empty redFlags",
+      "latency_s": 12.662608739000007,
+      "matched_quotes": 0,
+      "total_quotes": 0
+    },
+    {
+      "note_id": "cmp-015",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "persistent tingling in the right thumb and index finger",
+            "sourceQuote": "For the past 6 weeks she has had persistent tingling in the right thumb and index finger waking her up at night."
+          },
+          {
+            "summary": "denies neck pain, arm weakness, chest pain, or dyspnea",
+            "sourceQuote": "Denies neck pain, arm weakness, chest pain, or dyspnea."
+          },
+          {
+            "summary": "BP 124/78, HR 70",
+            "sourceQuote": "BP 124/78, HR 70."
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "persistent tingling in the right thumb and index finger waking her up at night.",
+            "sourceQuote": "For the past 6 weeks she has had persistent tingling in the right thumb and index finger waking her up at night."
+          }
+        ],
+        "urgency": "URGENT"
+      },
+      "error": null,
+      "latency_s": 16.738674152000385,
+      "matched_quotes": 4,
+      "total_quotes": 4
+    }
+  ]
+}

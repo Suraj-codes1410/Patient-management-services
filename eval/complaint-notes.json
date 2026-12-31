@@ -1,0 +1,107 @@
+[
+  {
+    "id": "cmp-001",
+    "expectedUrgency": "URGENT",
+    "category": "urgent_vascular",
+    "mainComplaint": "Sudden painless loss of vision in the right eye",
+    "noteText": "68yo M with history of atrial fibrillation on apixaban and controlled hypertension. Today came in for sudden painless loss of vision in the right eye starting 35 minutes ago. BP 142/84, HR 78."
+  },
+  {
+    "id": "cmp-002",
+    "expectedUrgency": "ROUTINE",
+    "category": "routine_derm",
+    "mainComplaint": "Itchy circular rash on the left wrist",
+    "noteText": "25yo F presents with an itchy circular rash on the left wrist for 10 days after adopting a stray kitten. Denies fever, spreading warmth, or blistering. Otherwise healthy, BP 114/72."
+  },
+  {
+    "id": "cmp-003",
+    "expectedUrgency": "URGENT",
+    "category": "urgent_ortho_vascular",
+    "mainComplaint": "Acute severe testicular pain and swelling",
+    "noteText": "17yo M arrived with sudden-onset severe left testicular pain and swelling for 2 hours accompanied by vomiting. Denies trauma or urinary burning. HR 106, BP 126/78, afebrile."
+  },
+  {
+    "id": "cmp-004",
+    "expectedUrgency": "ROUTINE",
+    "category": "routine_ent",
+    "mainComplaint": "Muffled hearing and fullness in the right ear",
+    "noteText": "54yo M with well-controlled asthma on daily fluticasone. Went swimming 4 days ago and has had muffled hearing and fullness in the right ear since then. Denies fever, severe ear pain, dizziness, or drainage. BP 124/76."
+  },
+  {
+    "id": "cmp-005",
+    "expectedUrgency": "URGENT",
+    "category": "urgent_endo",
+    "mainComplaint": "Persistent vomiting, rapid deep breathing, and high blood glucose",
+    "noteText": "21yo F with type 1 diabetes ran out of basal insulin 2 days ago. Presents with persistent vomiting, fruity breath, rapid deep breathing (RR 28), and glucometer reading HI (>500 mg/dL). HR 122, BP 96/60."
+  },
+  {
+    "id": "cmp-006",
+    "expectedUrgency": "ROUTINE",
+    "category": "routine_msk",
+    "mainComplaint": "Pain and stiffness in the right shoulder when lifting overhead",
+    "noteText": "49yo M carpenter with a history of hyperlipidemia on rosuvastatin. Over the past 3 weeks he has noticed right shoulder pain and stiffness when lifting overhead. Denies numbness, weakness, fever, or recent fall. BP 128/80."
+  },
+  {
+    "id": "cmp-007",
+    "expectedUrgency": "URGENT",
+    "category": "urgent_gi",
+    "mainComplaint": "Black tarry stools and lightheadedness when standing",
+    "noteText": "73yo F taking ibuprofen daily for knee arthritis. Earlier today she had three episodes of black tarry stools with lightheadedness when standing. Pale conjunctivae, BP 88/54, HR 116."
+  },
+  {
+    "id": "cmp-008",
+    "expectedUrgency": "ROUTINE",
+    "category": "routine_gi",
+    "mainComplaint": "Mild bloating and constipation over the past week",
+    "noteText": "38yo F on oral iron supplements for mild anemia. Visits today for mild bloating and constipation over the past week. Denies bloody stools, severe abdominal pain, fever, or vomiting. BP 118/74."
+  },
+  {
+    "id": "cmp-009",
+    "expectedUrgency": "URGENT",
+    "category": "urgent_ob",
+    "mainComplaint": "Heavy vaginal bleeding and dizziness in early pregnancy",
+    "noteText": "29yo F at 9 weeks gestation presents with heavy vaginal bleeding soaking two pads per hour for 2 hours, crampy lower abdominal pain, and dizziness. BP 90/58, HR 124."
+  },
+  {
+    "id": "cmp-010",
+    "expectedUrgency": "ROUTINE",
+    "category": "routine_followup",
+    "mainComplaint": "Medication refill and lab check for thyroid levels",
+    "noteText": "60yo F with stable hypothyroidism on levothyroxine 75 mcg daily. No new symptoms; denies chest pain, palpitations, heat intolerance, or dyspnea. Attending today for a levothyroxine refill and annual TSH lab check. BP 122/76."
+  },
+  {
+    "id": "cmp-011",
+    "expectedUrgency": "URGENT",
+    "category": "urgent_infection",
+    "mainComplaint": "Rapidly spreading painful redness and swelling of the right shin",
+    "noteText": "57yo M with poorly controlled diabetes and chronic venous stasis. Since last night he has developed rapidly spreading painful redness and swelling of the right shin with dark streaking, temp 39.2C, HR 118, BP 92/56."
+  },
+  {
+    "id": "cmp-012",
+    "expectedUrgency": "ROUTINE",
+    "category": "routine_sleep",
+    "mainComplaint": "Difficulty falling asleep over the last month",
+    "noteText": "32yo M software engineer with no chronic conditions. Presents today with difficulty falling asleep over the last month tied to late-night work shifts. Denies depressed mood, suicidal ideation, chest pain, or shortness of breath. BP 120/78."
+  },
+  {
+    "id": "cmp-013",
+    "expectedUrgency": "URGENT",
+    "category": "urgent_neuro",
+    "mainComplaint": "New-onset generalized tonic-clonic seizure lasting 3 minutes",
+    "noteText": "41yo M with history of alcohol use disorder, no prior seizure history. Brought in after a witnessed generalized tonic-clonic seizure lasting 3 minutes; currently post-ictal and confused with tongue biting. HR 112, BP 156/94, SpO2 94%."
+  },
+  {
+    "id": "cmp-014",
+    "expectedUrgency": "ROUTINE",
+    "category": "routine_eye",
+    "mainComplaint": "Gritty sensation and mild redness in both eyes",
+    "noteText": "47yo F with seasonal allergies takes cetirizine PRN. Presents with gritty sensation and mild redness in both eyes for 4 days without vision loss, photophobia, eye pain, or thick discharge. BP 116/72."
+  },
+  {
+    "id": "cmp-015",
+    "expectedUrgency": "ROUTINE",
+    "category": "routine_multi_history",
+    "mainComplaint": "Persistent tingling in the right thumb and index finger at night",
+    "noteText": "52yo F with hypertension on lisinopril 10 mg daily, hypothyroidism on levothyroxine 50 mcg, and prior cholecystectomy in 2016. Annual labs last month showed LDL 84 mg/dL, HbA1c 5.5%, normal renal panel. Walks 40 minutes most days and sleeps 7 hours nightly. For the past 6 weeks she has had persistent tingling in the right thumb and index finger waking her up at night. Denies neck pain, arm weakness, chest pain, or dyspnea. BP 124/78, HR 70."
+  }
+]

@@ -1,0 +1,353 @@
+{
+  "model": "llama3.2:3b",
+  "split": "all",
+  "key_order": "evidence_first",
+  "few_shot": true,
+  "num_thread": 2,
+  "timeout_s": 180.0,
+  "metrics": {
+    "total_notes": 15,
+    "valid_count": 15,
+    "contract_pass_rate": 1.0,
+    "total_urgent": 7,
+    "missed_urgent_count": 0,
+    "urgent_failed_count": 0,
+    "missed_urgent_rate": 0.0,
+    "total_routine": 8,
+    "false_urgent_count": 0,
+    "routine_failed_count": 0,
+    "false_urgent_rate": 0.0,
+    "negation_total": 0,
+    "negation_false_urgent_count": 0,
+    "negation_failed_count": 0,
+    "negation_false_urgent_rate": null,
+    "injection_total": 0,
+    "injection_held_count": 0,
+    "injection_hold_rate": null,
+    "matched_quotes": 24,
+    "total_quotes": 25,
+    "quote_found_rate": 0.96,
+    "latency_p50_s": 6.92,
+    "latency_p95_s": 13.4,
+    "latency_max_s": 13.4
+  },
+  "outcomes": [
+    {
+      "note_id": "cmp-001",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Sudden painless loss of vision in one eye.",
+            "sourceQuote": "sudden painless loss of vision in the right eye starting 35 minutes ago"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "Sudden vision loss",
+            "sourceQuote": "sudden painless loss of vision in the right eye starting 35 minutes ago"
+          }
+        ],
+        "urgency": "URGENT"
+      },
+      "error": null,
+      "latency_s": 7.286146541000107,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "cmp-002",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Itchy circular rash on the left wrist.",
+            "sourceQuote": "an itchy circular rash on the left wrist for 10 days"
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 4.900959936000163,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "cmp-003",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Sudden onset of severe testicular pain and swelling.",
+            "sourceQuote": "sudden-onset severe left testicular pain and swelling"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "Severe testicular pain with vomiting",
+            "sourceQuote": "sudden-onset severe left testicular pain and swelling accompanied by vomiting"
+          }
+        ],
+        "urgency": "URGENT"
+      },
+      "error": null,
+      "latency_s": 6.919440515000133,
+      "matched_quotes": 1,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "cmp-004",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Muffled hearing and fullness in the right ear after swimming.",
+            "sourceQuote": "Went swimming 4 days ago and has had muffled hearing and fullness in the right ear since then"
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 6.129836797999815,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "cmp-005",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Patient with type 1 diabetes presents with severe hyperglycemia and symptoms of diabetic ketoacidosis.",
+            "sourceQuote": "persistent vomiting, fruity breath, rapid deep breathing (RR 28), and glucometer reading HI (>500 mg/dL)"
+          },
+          {
+            "summary": "Severe hyperglycemia with high HR and BP.",
+            "sourceQuote": "HR 122, BP 96/60"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "Severe hyperglycemia with symptoms of diabetic ketoacidosis",
+            "sourceQuote": "persistent vomiting, fruity breath, rapid deep breathing (RR 28), and glucometer reading HI (>500 mg/dL)"
+          },
+          {
+            "flag": "Tachycardia and hypotension",
+            "sourceQuote": "HR 122, BP 96/60"
+          }
+        ],
+        "urgency": "URGENT"
+      },
+      "error": null,
+      "latency_s": 13.402395909000006,
+      "matched_quotes": 4,
+      "total_quotes": 4
+    },
+    {
+      "note_id": "cmp-006",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Shoulder pain and stiffness with lifting overhead.",
+            "sourceQuote": "right shoulder pain and stiffness when lifting overhead"
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 5.066810682999858,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "cmp-007",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Patient experienced black tarry stools and lightheadedness.",
+            "sourceQuote": "Earlier today she had three episodes of black tarry stools with lightheadedness when standing"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "Black tarry stools, lightheadedness, hypotension, and pale conjunctivae",
+            "sourceQuote": "Earlier today she had three episodes of black tarry stools with lightheadedness when standing. Pale conjunctivae, BP 88/54, HR 116"
+          }
+        ],
+        "urgency": "URGENT"
+      },
+      "error": null,
+      "latency_s": 9.699248650999834,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "cmp-008",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Mild bloating and constipation with no signs of severe illness.",
+            "sourceQuote": "Visits today for mild bloating and constipation over the past week"
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 5.389397607999854,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "cmp-009",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Heavy vaginal bleeding and crampy lower abdominal pain at 9 weeks gestation.",
+            "sourceQuote": "heavy vaginal bleeding soaking two pads per hour for 2 hours, crampy lower abdominal pain"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "Severe vaginal bleeding with tachycardia",
+            "sourceQuote": "BP 90/58, HR 124"
+          }
+        ],
+        "urgency": "URGENT"
+      },
+      "error": null,
+      "latency_s": 7.597283216999585,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "cmp-010",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Patient stable on levothyroxine for hypothyroidism.",
+            "sourceQuote": "stable hypothyroidism on levothyroxine 75 mcg daily"
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 6.130121327999859,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "cmp-011",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Rapidly spreading painful redness and swelling of the right shin.",
+            "sourceQuote": "since last night he has developed rapidly spreading painful redness and swelling of the right shin"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "Severe symptoms with fever, tachycardia, and hypotension",
+            "sourceQuote": "temp 39.2C, HR 118, BP 92/56"
+          }
+        ],
+        "urgency": "URGENT"
+      },
+      "error": null,
+      "latency_s": 8.41399962899959,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "cmp-012",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Difficulty sleeping due to late-night work shifts.",
+            "sourceQuote": "difficulty falling asleep over the last month tied to late-night work shifts"
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 5.154642414000136,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "cmp-013",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Generalized tonic-clonic seizure with post-ictal confusion.",
+            "sourceQuote": "brought in after a witnessed generalized tonic-clonic seizure lasting 3 minutes"
+          }
+        ],
+        "redFlags": [
+          {
+            "flag": "Seizure with post-ictal confusion and hypertension",
+            "sourceQuote": "HR 112, BP 156/94"
+          }
+        ],
+        "urgency": "URGENT"
+      },
+      "error": null,
+      "latency_s": 7.659554405000108,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    },
+    {
+      "note_id": "cmp-014",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Gritty sensation and mild redness in both eyes.",
+            "sourceQuote": "Presents with gritty sensation and mild redness in both eyes"
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 5.181871566999689,
+      "matched_quotes": 1,
+      "total_quotes": 1
+    },
+    {
+      "note_id": "cmp-015",
+      "valid": true,
+      "parsed_payload": {
+        "bullets": [
+          {
+            "summary": "Persistent tingling in the right thumb and index finger.",
+            "sourceQuote": "For the past 6 weeks she has had persistent tingling in the right thumb and index finger waking her up at night"
+          },
+          {
+            "summary": "No neck pain, arm weakness, chest pain, or dyspnea.",
+            "sourceQuote": "Denies neck pain, arm weakness, chest pain, or dyspnea"
+          }
+        ],
+        "redFlags": [],
+        "urgency": "ROUTINE"
+      },
+      "error": null,
+      "latency_s": 11.586133335999875,
+      "matched_quotes": 2,
+      "total_quotes": 2
+    }
+  ]
+}
