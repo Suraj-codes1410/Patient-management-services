@@ -34,6 +34,8 @@ build/
 
 # Node modules (if using Node.js with Java)
 node_modules/
+.next/
+*.tsbuildinfo
 
 # VS Code
 .vscode/
