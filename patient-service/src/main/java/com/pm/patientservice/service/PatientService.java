@@ -7,12 +7,14 @@ import com.pm.patientservice.exception.EmailAlreadyExistsException;
 import com.pm.patientservice.exception.PatientNotFoundException;
 import com.pm.patientservice.grpc.BillingServiceGrpcClient;
 import com.pm.patientservice.kafka.KafkaProducer;
+import com.pm.patientservice.kafka.TraceHopEmitter;
 import com.pm.patientservice.mapper.PatientMapper;
 import com.pm.patientservice.model.Patient;
 import com.pm.patientservice.repository.PatientRepository;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -23,13 +25,23 @@ public class PatientService {
   private final PatientRepository patientRepository;
   private final BillingServiceGrpcClient billingServiceGrpcClient;
   private final KafkaProducer kafkaProducer;
+  private final TraceHopEmitter traceHopEmitter;
 
   public PatientService(PatientRepository patientRepository,
       BillingServiceGrpcClient billingServiceGrpcClient,
       KafkaProducer kafkaProducer) {
+    this(patientRepository, billingServiceGrpcClient, kafkaProducer, null);
+  }
+
+  @Autowired
+  public PatientService(PatientRepository patientRepository,
+      BillingServiceGrpcClient billingServiceGrpcClient,
+      KafkaProducer kafkaProducer,
+      TraceHopEmitter traceHopEmitter) {
     this.patientRepository = patientRepository;
     this.billingServiceGrpcClient = billingServiceGrpcClient;
     this.kafkaProducer = kafkaProducer;
+    this.traceHopEmitter = traceHopEmitter;
   }
 
   public List<PatientResponseDTO> getPatients(int page, int size) {
@@ -51,6 +63,7 @@ public class PatientService {
               + patientRequestDTO.getEmail());
     }
 
+    long startMs = System.currentTimeMillis();
     Patient newPatient = patientRepository.save(
         PatientMapper.toModel(patientRequestDTO));
 
@@ -65,6 +78,10 @@ public class PatientService {
     }
 
     kafkaProducer.sendEvent(newPatient, "PATIENT_CREATED");
+    if (traceHopEmitter != null) {
+      traceHopEmitter.emit(newPatient.getId().toString(), "patient_created", "OK",
+          System.currentTimeMillis() - startMs);
+    }
 
     return PatientMapper.toDTO(newPatient);
   }
